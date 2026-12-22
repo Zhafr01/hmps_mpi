@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { fetchApi } from "@/lib/api";
+import { assetPath, photoUrl } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/navbar";
@@ -39,17 +40,10 @@ export default function Home() {
     try {
       setLoading(true);
 
-      const [
-        { data: strukturData },
-        { data: anggotaData },
-        { data: divisiData },
-      ] = await Promise.all([
-        supabase
-          .from("struktur")
-          .select("*")
-          .order("level_order", { ascending: true }),
-        supabase.from("anggota").select("*"),
-        supabase.from("divisi").select("*"),
+      const [strukturData, anggotaData, divisiData] = await Promise.all([
+        fetchApi<Struktur[]>("/api/struktur"),
+        fetchApi<Anggota[]>("/api/anggota"),
+        fetchApi<Divisi[]>("/api/divisi"),
       ]);
 
       const mergedAnggota: Anggota[] = (anggotaData || []).map(
@@ -88,7 +82,7 @@ export default function Home() {
 
     const targetJabatan = normalize(jabatan);
 
-    // 1. Ambil dari data tabel struktur Supabase
+    // 1. Ambil dari data tabel struktur database
     const fromStruktur = strukturList.find(
       (item) => normalize(item.jabatan || "") === targetJabatan
     );
@@ -555,7 +549,7 @@ export default function Home() {
               </div>
               <div className="relative z-10 drop-shadow-[0_35px_35px_rgba(23,23,23,.18)]">
                 <Image
-                  src="/assets/logo-hmps.png"
+                  src={assetPath("/assets/logo-hmps.png")}
                   alt="HMPS MPI"
                   width={800}
                   height={800}
@@ -967,7 +961,7 @@ export default function Home() {
               <div>
                 <div className="flex items-center gap-5">
                   <Image
-                    src="/assets/logo-hmps.png"
+                    src={assetPath("/assets/logo-hmps.png")}
                     alt="Logo HMPS MPI"
                     width={80}
                     height={80}
@@ -1258,18 +1252,7 @@ function CarouselCard({
   positionClass: string;
   onClick: () => void;
 }) {
-  const resolvePhotoUrl = (raw?: string | null): string => {
-    if (!raw || !raw.trim()) return "";
-    const clean = raw.trim();
-    if (
-      clean.startsWith("http://") ||
-      clean.startsWith("https://") ||
-      clean.startsWith("/")
-    ) {
-      return clean;
-    }
-    return `/img_pengurus/${clean}`;
-  };
+  const resolvePhotoUrl = (raw?: string | null): string => photoUrl(raw);
 
   const [imgSrc, setImgSrc] = useState<string>(() =>
     resolvePhotoUrl(card.foto_url)

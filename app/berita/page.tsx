@@ -3,10 +3,11 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
-import { supabase } from "@/lib/supabase/client";
+import { fetchApi } from "@/lib/api";
+import { assetPath, photoUrl } from "@/lib/assets";
 
 /* =========================================================
-   TYPES SESUAI STRUKTUR SUPABASE
+   TYPES SESUAI STRUKTUR DATABASE
 ========================================================= */
 
 export interface BeritaItem {
@@ -104,7 +105,7 @@ function parseKonten(raw: string | string[] | null | undefined, fallback: string
   return [fallback];
 }
 
-/* Komponen gambar dengan fallback aman untuk URL dari Supabase atau eksternal */
+/* Komponen gambar dengan fallback aman untuk URL lokal atau eksternal */
 function SafeImage({
   src,
   alt,
@@ -120,15 +121,12 @@ function SafeImage({
   sizes?: string;
   className?: string;
 }) {
-  const fallbackSrc = "/assets/fotbar-hmps.jpg";
+  const fallbackSrc = assetPath("/assets/fotbar-hmps.jpg");
   const [imgSrc, setImgSrc] = useState(src || fallbackSrc);
 
   useEffect(() => {
     setImgSrc(src || fallbackSrc);
-  }, [src]);
-
-  const isExternalNonSupabase =
-    imgSrc.startsWith("http") && !imgSrc.includes("supabase.co");
+  }, [src, fallbackSrc]);
 
   return (
     <Image
@@ -137,7 +135,7 @@ function SafeImage({
       fill={fill}
       priority={priority}
       sizes={sizes}
-      unoptimized={isExternalNonSupabase}
+      unoptimized
       onError={() => setImgSrc(fallbackSrc)}
       className={className}
     />
@@ -157,7 +155,7 @@ export default function BeritaPage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   /* =========================================================
-     AMBIL DATA DARI SUPABASE
+     AMBIL DATA DARI BACKEND API
   ========================================================= */
 
   const fetchBerita = useCallback(async () => {
@@ -165,19 +163,7 @@ export default function BeritaPage() {
     setFetchError(null);
 
     try {
-      const { data, error } = await supabase
-        .from("berita")
-        .select(
-          "id, judul, slug, tanggal, penulis, jabatan_penulis, waktu_baca, ringkasan, konten, foto_url, highlight, created_at"
-        )
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.warn("Peringatan load berita dari Supabase:", error.message);
-        setFetchError(error.message);
-        setBeritaData([]);
-        return;
-      }
+      const data = await fetchApi<BeritaRow[]>("/api/berita");
 
       if (!data || data.length === 0) {
         setBeritaData([]);
@@ -195,7 +181,7 @@ export default function BeritaPage() {
         const ringkasan =
           row.ringkasan?.trim() ||
           "Informasi dan kabar terbaru seputar HMPS MPI UIN Sayyid Ali Rahmatullah Tulungagung.";
-        const foto_url = row.foto_url?.trim() || "/assets/fotbar-hmps.jpg";
+        const foto_url = photoUrl(row.foto_url, "/assets/fotbar-hmps.jpg");
 
         return {
           id: String(row.id ?? idx + 1),
@@ -217,8 +203,8 @@ export default function BeritaPage() {
       setBeritaData(mapped);
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Gagal terhubung ke database Supabase";
-      console.error("Gagal terhubung ke Supabase:", err);
+        err instanceof Error ? err.message : "Gagal terhubung ke backend API";
+      console.error("Gagal terhubung ke backend API:", err);
       setFetchError(msg);
       setBeritaData([]);
     } finally {
@@ -227,31 +213,11 @@ export default function BeritaPage() {
   }, []);
 
   /* =========================================================
-     LOAD PERTAMA & REALTIME SUBSCRIPTION
+     LOAD PERTAMA
   ========================================================= */
 
   useEffect(() => {
     fetchBerita();
-
-    // Berlangganan perubahan data realtime dari Supabase
-    const channel = supabase
-      .channel("berita-realtime-sync")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "berita",
-        },
-        () => {
-          fetchBerita();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
   }, [fetchBerita]);
 
   // Cek jika ada hash di URL untuk langsung membuka berita (contoh: /berita#slug-berita)
@@ -319,7 +285,7 @@ export default function BeritaPage() {
 
   const handleSalinTautan = async (slug: string) => {
     if (typeof window === "undefined") return;
-    const url = `${window.location.origin}/berita#${slug}`;
+    const url = `${window.location.origin}${assetPath(`/berita#${slug}`)}`;
 
     try {
       await navigator.clipboard.writeText(url);
@@ -368,31 +334,6 @@ export default function BeritaPage() {
                 <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-rose-700 sm:text-xs">
                   Portal Warta • Astra Karsa 2026
                 </span>
-              </div>
-
-              <div
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-wider backdrop-blur-xl ${
-                  isLoading
-                    ? "border-amber-200 bg-amber-50 text-amber-700"
-                    : fetchError
-                    ? "border-red-200 bg-red-50 text-red-700"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-700"
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isLoading
-                      ? "animate-pulse bg-amber-500"
-                      : fetchError
-                      ? "bg-red-500"
-                      : "animate-pulse bg-emerald-500"
-                  }`}
-                />
-                {isLoading
-                  ? "Menghubungkan Supabase..."
-                  : fetchError
-                  ? "Koneksi Gagal"
-                  : "Supabase Live Terhubung"}
               </div>
             </div>
 
@@ -473,18 +414,18 @@ export default function BeritaPage() {
           </section>
 
           {/* ===================================================
-              ERROR ALERT (JIKA ADA MASALAH KONEKSI SUPABASE)
+              ERROR ALERT (JIKA ADA MASALAH KONEKSI BACKEND API)
           =================================================== */}
           {fetchError && (
             <div className="mb-10 rounded-[24px] border border-red-200 bg-red-50 p-6 text-red-900 shadow-md">
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                   <h3 className="font-bold text-red-800">
-                    Gagal Mengambil Data dari Supabase
+                    Gagal Mengambil Data dari Backend API
                   </h3>
                   <p className="mt-1 text-xs text-red-600">
-                    {fetchError}. Pastikan tabel &quot;berita&quot; telah dibuat
-                    dan RLS (Row Level Security) mengizinkan akses SELECT publik.
+                    {fetchError}. Pastikan backend Express sedang berjalan dan
+                    tabel &quot;berita&quot; telah dibuat di PostgreSQL.
                   </p>
                 </div>
                 <button
@@ -621,7 +562,7 @@ export default function BeritaPage() {
                   <span className="font-bold text-rose-600">
                     {beritaTerfilter.length}
                   </span>{" "}
-                  artikel dari Supabase
+                  artikel dari database
                 </p>
               </div>
 
@@ -641,7 +582,7 @@ export default function BeritaPage() {
                   <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
                     {pencarian
                       ? `Tidak ada artikel yang cocok dengan kata kunci "${pencarian}".`
-                      : "Belum ada berita yang diinputkan ke Supabase. Tambahkan baris data pada tabel 'berita' di Supabase Dashboard untuk menampilkannya di sini."}
+                      : "Belum ada berita di database. Tambahkan baris data pada tabel 'berita' di PostgreSQL (misalnya lewat Adminer) untuk menampilkannya di sini."}
                   </p>
 
                   {pencarian ? (
@@ -880,7 +821,7 @@ export default function BeritaPage() {
                     href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
                       `${selectedBerita.judul} - Baca selengkapnya di warta resmi HMPS MPI: ${
                         typeof window !== "undefined" ? window.location.origin : ""
-                      }/berita#${selectedBerita.slug}`
+                      }${assetPath(`/berita#${selectedBerita.slug}`)}`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

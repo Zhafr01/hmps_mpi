@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
-import { supabase } from "@/lib/supabase/client";
+import { fetchApi } from "@/lib/api";
+import { photoUrl } from "@/lib/assets";
 
 interface DivisiRow {
   id: string;
@@ -45,18 +46,7 @@ function PengurusAvatar({
   className?: string;
   initialSize?: string;
 }) {
-  const initialUrl = useMemo(() => {
-    if (!fotoUrl || !fotoUrl.trim()) return "";
-    const clean = fotoUrl.trim();
-    if (
-      clean.startsWith("http://") ||
-      clean.startsWith("https://") ||
-      clean.startsWith("/")
-    ) {
-      return clean;
-    }
-    return `/img_pengurus/${clean}`;
-  }, [fotoUrl]);
+  const initialUrl = useMemo(() => photoUrl(fotoUrl), [fotoUrl]);
 
   const [imgSrc, setImgSrc] = useState<string>(initialUrl);
   const [hasError, setHasError] = useState(false);
@@ -118,58 +108,30 @@ export default function StrukturPage() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [aktif, setAktif] = useState(0);
 
-  // Ambil data murni dari tabel `struktur` dan `divisi` di Supabase
+  // Ambil data murni dari tabel `struktur` dan `divisi` melalui backend API
   const fetchData = useCallback(async (isSilent = false) => {
     if (!isSilent) setLoading(true);
     setIsSyncing(true);
 
     try {
-      const [
-        { data: divData, error: divError },
-        { data: strData, error: strError },
-      ] = await Promise.all([
-        supabase.from("divisi").select("*").order("nama", { ascending: true }),
-        supabase.from("struktur").select("*").order("level_order", { ascending: true }),
+      const [divData, strData] = await Promise.all([
+        fetchApi<DivisiRow[]>("/api/divisi"),
+        fetchApi<StrukturRow[]>("/api/struktur"),
       ]);
-
-      if (divError) console.warn("Peringatan load divisi:", divError.message);
-      if (strError) console.warn("Peringatan load struktur:", strError.message);
 
       if (divData) setDivisiList(divData);
       if (strData) setStrukturList(strData);
     } catch (err) {
-      console.error("Gagal terhubung ke Supabase:", err);
+      console.error("Gagal terhubung ke backend API:", err);
     } finally {
       if (!isSilent) setLoading(false);
       setIsSyncing(false);
     }
   }, []);
 
-  // Fetch awal dan subscribe Realtime ke tabel `struktur` dan `divisi`
+  // Fetch awal data `struktur` dan `divisi`
   useEffect(() => {
     fetchData();
-
-    const channel = supabase
-      .channel("struktur-page-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "struktur" },
-        () => {
-          fetchData(true);
-        }
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "divisi" },
-        () => {
-          fetchData(true);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
   }, [fetchData]);
 
   // Daftar Divisi Kepengurusan (BPH dikecualikan karena tampil di bagan pohon BPH)
@@ -345,19 +307,6 @@ export default function StrukturPage() {
                   <span className="text-xs font-bold tracking-[0.3em] text-[#8f2525]">
                     Peta Organisasi
                   </span>
-
-                  {/* Supabase Live indicator badge */}
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 shadow-sm"
-                    title="Data tersambung langsung ke tabel public.struktur di Supabase"
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full bg-emerald-500 ${
-                        isSyncing ? "animate-ping" : "animate-pulse"
-                      }`}
-                    />
-                    {isSyncing ? "Menyinkronkan..." : "public.struktur (Live)"}
-                  </span>
                 </div>
 
                 <h1 className="mt-5 text-6xl font-black leading-[0.92] tracking-[-0.04em] text-[#351313] sm:text-7xl lg:text-[6.5rem]">
@@ -446,7 +395,7 @@ export default function StrukturPage() {
                 </h2>
               </div>
               <p className="max-w-md text-xs leading-6 text-[#8a7676]">
-                Data BPH tersinkronisasi langsung dari tabel <code>public.struktur</code> di Supabase.
+                Data BPH dimuat langsung dari tabel <code>struktur</code> di PostgreSQL melalui backend API.
               </p>
             </div>
 
@@ -574,7 +523,7 @@ export default function StrukturPage() {
                 Divisi Kepengurusan
               </h2>
               <p className="mt-4 text-sm leading-7 text-[#735f5f]">
-                Daftar pengurus divisi yang terdata di tabel <code>public.struktur</code> Supabase.
+                Daftar pengurus divisi yang terdata di tabel <code>struktur</code> PostgreSQL.
                 Pilih salah satu divisi untuk melihat susunan koordinator, sekretaris, dan anggotanya.
               </p>
             </div>
@@ -595,10 +544,10 @@ export default function StrukturPage() {
             ) : departmentalDivisi.length === 0 ? (
               <div className="rounded-[2rem] border border-[#d9cbbd] bg-white p-12 text-center">
                 <p className="font-bold text-[#8f2525]">
-                  Belum ada data divisi di Supabase.
+                  Belum ada data divisi di database.
                 </p>
                 <p className="mt-2 text-xs text-[#735f5f]">
-                  Silakan tambahkan divisi di tabel <code>divisi</code> pada Supabase.
+                  Silakan tambahkan divisi di tabel <code>divisi</code> pada PostgreSQL.
                 </p>
               </div>
             ) : (
@@ -716,7 +665,7 @@ export default function StrukturPage() {
                           Belum ada anggota tambahan di tabel <code>struktur</code> untuk divisi ini.
                         </p>
                         <p className="mt-1 text-[11px] text-[#7d6868]">
-                          Untuk menambahkan: input baris baru di tabel <code>struktur</code> Supabase dengan memilih <code>divisi_id</code> divisi ini atau menuliskan nama divisi pada jabatan (misal: &quot;Anggota {activeDivisi.nama.replace(/^DIVISI\s+/i, "")}&quot;).
+                          Untuk menambahkan: input baris baru di tabel <code>struktur</code> PostgreSQL dengan memilih <code>divisi_id</code> divisi ini atau menuliskan nama divisi pada jabatan (misal: &quot;Anggota {activeDivisi.nama.replace(/^DIVISI\s+/i, "")}&quot;).
                         </p>
                       </div>
                     ) : (

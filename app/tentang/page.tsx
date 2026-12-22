@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Navbar from "@/components/navbar";
+import { assetPath } from "@/lib/assets";
 
 export default function TentangPage() {
   return (
@@ -129,7 +130,7 @@ export default function TentangPage() {
 
                   <div className="relative h-full w-full">
                     <Image
-                      src="/assets/logo-2026.png"
+                      src={assetPath("/assets/logo-2026.png")}
                       alt="Logo Astra Karsa HMPS MPI"
                       fill
                       className="object-contain drop-shadow-[0_0_35px_rgba(255,255,255,0.15)]"
@@ -163,7 +164,7 @@ export default function TentangPage() {
               {/* Image */}
               <div className="relative h-[380px] sm:h-[520px] lg:h-[650px]">
                 <Image
-                  src="/assets/fotbar1-hmps.jpg"
+                  src={assetPath("/assets/fotbar1-hmps.jpg")}
                   alt="Foto bersama HMPS MPI"
                   fill
                   className="object-cover transition duration-1000 group-hover:scale-105"

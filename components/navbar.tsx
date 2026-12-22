@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { assetPath } from "@/lib/assets";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
@@ -63,6 +64,14 @@ function BeritaIcon() {
   );
 }
 
+function AdminIcon() {
+  return (
+    <svg className="w-5 h-5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+    </svg>
+  );
+}
+
 // --- Menu Items (Original Labels) ---
 const navLinks = [
   { name: "HOME", href: "/", icon: HomeIcon },
@@ -72,6 +81,7 @@ const navLinks = [
   { name: "PROKER", href: "/proker", icon: ProkerIcon },
   { name: "GALERI", href: "/galeri", icon: GaleriIcon },
   { name: "BERITA", href: "/berita", icon: BeritaIcon },
+  { name: "ADMIN", href: "/admin", icon: AdminIcon },
 ];
 
 export default function Navbar() {
@@ -143,7 +153,7 @@ export default function Navbar() {
             <Link href="/" className="flex items-center gap-3 group">
               <div className="bg-white p-1 rounded-full shadow-sm">
                 <Image
-                  src="/assets/logo-hmps.png"
+                  src={assetPath("/assets/logo-hmps.png")}
                   alt="Logo HMPS MPI"
                   width={36}
                   height={36}

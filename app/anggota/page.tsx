@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { fetchApi } from "@/lib/api";
+import { photoUrl } from "@/lib/assets";
 import Navbar from "@/components/navbar";
 
 export default function AnggotaPage() {
   const [anggotaList, setAnggotaList] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [selectedDivisi, setSelectedDivisi] = useState("SEMUA");
-
-  const divisiList = [
+  const [divisiList, setDivisiList] = useState<string[]>([
     "SEMUA",
     "BPH",
     "DUTA",
@@ -20,7 +17,10 @@ export default function AnggotaPage() {
     "SOSIAL",
     "AGAMA",
     "BAMIT",
-  ];
+  ]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [selectedDivisi, setSelectedDivisi] = useState("SEMUA");
 
   useEffect(() => {
     fetchAnggota();
@@ -29,37 +29,43 @@ export default function AnggotaPage() {
   const fetchAnggota = async () => {
     setLoading(true);
 
-    const { data: anggotaData, error: anggotaError } = await supabase
-      .from("anggota")
-      .select("*");
+    try {
+      const [anggotaData, divisiData] = await Promise.all([
+        fetchApi<any[]>("/api/anggota"),
+        fetchApi<any[]>("/api/divisi"),
+      ]);
 
-    const { data: divisiData, error: divisiError } = await supabase
-      .from("divisi")
-      .select("*");
+      const mergedData = (anggotaData || []).map((mhs) => {
+        const matchDivisi = (divisiData || []).find(
+          (d) => d.id === mhs.divisi_id
+        );
 
-    if (anggotaError) {
-      console.error("Gagal memuat anggota:", anggotaError.message);
-      setLoading(false);
-      return;
-    }
+        return {
+          ...mhs,
+          divisi_nama: matchDivisi ? matchDivisi.nama : "UMUM",
+        };
+      });
 
-    if (divisiError) {
-      console.error("Gagal memuat divisi:", divisiError.message);
-    }
+      if (divisiData && divisiData.length > 0) {
+        const dynamicNames = Array.from(
+          new Set(
+            divisiData
+              .map((d) => String(d.nama || "").trim())
+              .filter(Boolean)
+          )
+        );
+        setDivisiList(["SEMUA", ...dynamicNames]);
+      }
 
-    const mergedData = (anggotaData || []).map((mhs) => {
-      const matchDivisi = (divisiData || []).find(
-        (d) => d.id === mhs.divisi_id
+      setAnggotaList(mergedData);
+    } catch (error) {
+      console.error(
+        "Gagal memuat anggota:",
+        error instanceof Error ? error.message : error
       );
-
-      return {
-        ...mhs,
-        divisi_nama: matchDivisi ? matchDivisi.nama : "UMUM",
-      };
-    });
-
-    setAnggotaList(mergedData);
-    setLoading(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredAnggota = anggotaList.filter((item) => {
@@ -483,13 +489,7 @@ export default function AnggotaPage() {
                     <div className="relative h-80 w-full overflow-hidden bg-black/30">
 
                       <img
-                        src={
-                          mhs.foto_url?.startsWith("http")
-                            ? mhs.foto_url
-                            : mhs.foto_url
-                            ? `/img_pengurus/${mhs.foto_url}`
-                            : "/assets/logo-hmps.png"
-                        }
+                        src={photoUrl(mhs.foto_url, "/assets/logo-hmps.png")}
                         alt={mhs.nama || "Anggota"}
                         className="
                           h-full
