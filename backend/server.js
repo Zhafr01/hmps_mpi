@@ -1,17 +1,15 @@
+import "./env.js";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import fs from "fs";
 import multer from "multer";
-import { pool } from "./db.js";
+import { dbConnectionInfo, pool, runDirectMigration } from "./db.js";
 import {
   isAdminConfigured,
   requireAdmin,
   signAdminToken,
   verifyAdminPassword,
 } from "./auth.js";
-
-dotenv.config();
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -731,8 +729,14 @@ const schemaSql = fs.readFileSync(
 
 async function startServer() {
   try {
-    await pool.query(schemaSql);
-    console.log("Database schema ready");
+    await runDirectMigration(schemaSql);
+    const mode = dbConnectionInfo.usesDedicatedDirectUrl
+      ? "direct (DATABASE_URL_UNPOOLED)"
+      : "default (DATABASE_URL)";
+    const branchLabel = dbConnectionInfo.neonBranch
+      ? ` [Neon branch: ${dbConnectionInfo.neonBranch}]`
+      : "";
+    console.log(`Database schema ready via ${mode}${branchLabel}`);
   } catch (err) {
     console.error("Failed to initialize database schema:", err);
     process.exit(1);
