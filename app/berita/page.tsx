@@ -5,6 +5,8 @@ import Image from "next/image";
 import Navbar from "@/components/navbar";
 import { fetchApi } from "@/lib/api";
 import { assetPath, photoUrl } from "@/lib/assets";
+import { AnimatePresence, motion } from "framer-motion";
+import { Reveal, SMOOTH_EASE } from "@/components/motion/MotionPrimitives";
 
 /* =========================================================
    TYPES SESUAI STRUKTUR DATABASE
@@ -304,7 +306,7 @@ export default function BeritaPage() {
     <>
       <Navbar />
 
-      <main className="relative min-h-screen overflow-hidden bg-[#fff8f9] pb-24 pt-28 text-slate-900">
+      <main className="relative min-h-screen overflow-hidden bg-[#fff8f9] pb-20 sm:pb-24 pt-24 sm:pt-28 text-slate-900">
         {/* Dekorasi Latar Belakang */}
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -323,21 +325,26 @@ export default function BeritaPage() {
           />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-10">
           {/* ===================================================
               HERO SECTION
           =================================================== */}
-          <section className="pb-12 pt-6 text-center sm:pb-14">
-            <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-5 py-2 shadow-sm backdrop-blur-xl">
+          <motion.section
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+            className="pb-8 sm:pb-14 pt-4 sm:pt-6 text-center"
+          >
+            <div className="mb-5 sm:mb-6 flex flex-wrap items-center justify-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-4 sm:px-5 py-2 shadow-sm backdrop-blur-xl">
                 <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.7)]" />
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-rose-700 sm:text-xs">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-rose-700 sm:text-xs">
                   Portal Warta • Astra Karsa 2026
                 </span>
               </div>
             </div>
 
-            <h1 className="mx-auto max-w-5xl text-4xl font-black leading-[0.98] tracking-[-0.04em] text-slate-950 sm:text-6xl md:text-7xl lg:text-8xl">
+            <h1 className="mx-auto max-w-5xl text-3xl font-black leading-[1.02] tracking-[-0.04em] text-slate-950 sm:text-5xl md:text-7xl lg:text-8xl">
               KABAR & DINAMIKA
               <br />
               <span className="bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 bg-clip-text text-transparent">
@@ -345,18 +352,18 @@ export default function BeritaPage() {
               </span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p className="mx-auto mt-4 sm:mt-6 max-w-2xl text-xs sm:text-sm md:text-base leading-6 sm:leading-7 text-slate-600">
               Menghadirkan kabar terbaru seputar kegiatan, prestasi, agenda
               akademik, pengabdian, dan berbagai dinamika mahasiswa Manajemen
               Pendidikan Islam UIN Sayyid Ali Rahmatullah Tulungagung.
             </p>
 
-            <div className="mx-auto mt-8 flex max-w-xs items-center justify-center gap-3">
+            <div className="mx-auto mt-6 sm:mt-8 flex max-w-xs items-center justify-center gap-3">
               <div className="h-px flex-1 bg-gradient-to-r from-transparent to-rose-300" />
               <div className="h-2.5 w-2.5 rotate-45 bg-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.5)]" />
               <div className="h-px flex-1 bg-gradient-to-l from-transparent to-rose-300" />
             </div>
-          </section>
+          </motion.section>
 
           {/* ===================================================
               PENCARIAN
@@ -462,13 +469,13 @@ export default function BeritaPage() {
               BERITA SOROTAN / FEATURED (JIKA ADA & TIDAK LAGI MENCARI)
           =================================================== */}
           {!isLoading && !pencarian && beritaSorotan && (
-            <section className="mb-16">
-              <div className="group relative overflow-hidden rounded-[36px] border border-rose-100 bg-white p-2 shadow-2xl shadow-rose-200/40">
+            <Reveal className="mb-12 sm:mb-16">
+              <div className="group relative overflow-hidden rounded-[28px] sm:rounded-[36px] border border-rose-100 bg-white p-1.5 sm:p-2 shadow-2xl shadow-rose-200/40">
                 <div className="absolute inset-0 bg-gradient-to-br from-rose-500/10 via-transparent to-pink-500/10" />
 
-                <div className="relative grid overflow-hidden rounded-[30px] bg-white lg:grid-cols-12">
+                <div className="relative grid overflow-hidden rounded-[24px] sm:rounded-[30px] bg-white lg:grid-cols-12">
                   {/* Foto Sorotan */}
-                  <div className="relative min-h-[320px] overflow-hidden lg:col-span-6 lg:min-h-[500px]">
+                  <div className="relative min-h-[240px] sm:min-h-[340px] overflow-hidden lg:col-span-6 lg:min-h-[500px]">
                     <SafeImage
                       src={beritaSorotan.foto_url}
                       alt={beritaSorotan.judul}
@@ -480,15 +487,15 @@ export default function BeritaPage() {
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
-                    <div className="absolute left-5 top-5">
-                      <span className="rounded-full bg-white/95 px-4 py-2 text-[10px] font-black uppercase tracking-[0.15em] text-rose-600 shadow-lg backdrop-blur-md">
+                    <div className="absolute left-4 top-4 sm:left-5 sm:top-5">
+                      <span className="rounded-full bg-white/95 px-3.5 sm:px-4 py-1.5 sm:py-2 text-[10px] font-black uppercase tracking-[0.15em] text-rose-600 shadow-lg backdrop-blur-md">
                         {beritaSorotan.highlight
                           ? "★ Sorotan Utama"
                           : "Berita Pilihan"}
                       </span>
                     </div>
 
-                    <div className="absolute bottom-5 left-5 right-5">
+                    <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90">
                         <span>{beritaSorotan.tanggal}</span>
                         <span>•</span>
@@ -498,48 +505,51 @@ export default function BeritaPage() {
                   </div>
 
                   {/* Teks Sorotan */}
-                  <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-6 lg:p-12">
+                  <div className="flex flex-col justify-between p-5 sm:p-10 lg:col-span-6 lg:p-12">
                     <div>
-                      <div className="mb-4 flex items-center gap-2">
+                      <div className="mb-3 sm:mb-4 flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-rose-500" />
                         <span className="text-[11px] font-black uppercase tracking-[0.2em] text-rose-500">
                           Rekomendasi Redaksi
                         </span>
                       </div>
 
-                      <h2 className="text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+                      <h2 className="text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
                         {beritaSorotan.judul}
                       </h2>
 
-                      <p className="mt-5 line-clamp-4 text-sm leading-7 text-slate-600 sm:text-base">
+                      <p className="mt-4 sm:mt-5 line-clamp-4 text-sm leading-6 sm:leading-7 text-slate-600 sm:text-base">
                         {beritaSorotan.ringkasan}
                       </p>
                     </div>
 
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
-                      <button
+                    <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3">
+                      <motion.button
                         type="button"
+                        whileHover={{ scale: 1.03, y: -2 }}
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => setSelectedBerita(beritaSorotan)}
-                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-red-500 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-rose-300/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-300/60"
+                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-red-500 px-6 py-3 sm:py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-rose-300/50 cursor-pointer"
                       >
                         Baca Berita
                         <span className="text-base">→</span>
-                      </button>
+                      </motion.button>
 
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.96 }}
                         onClick={() =>
                           handleSalinTautan(beritaSorotan.slug)
                         }
-                        className="rounded-full border border-slate-200 bg-slate-50 px-5 py-3.5 text-xs font-bold text-slate-600 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-full border border-slate-200 bg-slate-50 px-5 py-3 sm:py-3.5 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                       >
                         {salinStatus ? "✓ Tautan Tersalin" : "Bagikan"}
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </div>
               </div>
-            </section>
+            </Reveal>
           )}
 
           {/* ===================================================
@@ -605,13 +615,28 @@ export default function BeritaPage() {
                 </div>
               ) : (
                 /* GRID BERITA */
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {beritaTerfilter.map((berita) => (
-                    <article
-                      key={berita.id}
-                      onClick={() => setSelectedBerita(berita)}
-                      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[30px] border border-rose-100 bg-white p-4 shadow-lg shadow-rose-100/30 transition-all duration-500 hover:-translate-y-2 hover:border-rose-200 hover:shadow-2xl hover:shadow-rose-200/50"
-                    >
+                <motion.div
+                  layout
+                  className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  <AnimatePresence mode="popLayout">
+                    {beritaTerfilter.map((berita, idx) => (
+                      <motion.article
+                        key={berita.id}
+                        layout
+                        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{
+                          duration: 0.35,
+                          delay: Math.min(idx * 0.04, 0.24),
+                          ease: SMOOTH_EASE,
+                        }}
+                        whileHover={{ y: -7 }}
+                        whileTap={{ scale: 0.985 }}
+                        onClick={() => setSelectedBerita(berita)}
+                        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[26px] sm:rounded-[30px] border border-rose-100 bg-white p-3.5 sm:p-4 shadow-lg shadow-rose-100/30 transition-colors duration-300 hover:border-rose-200 hover:shadow-2xl hover:shadow-rose-200/50"
+                      >
                       {/* Thumbnail Gambar */}
                       <div className="relative h-52 w-full overflow-hidden rounded-[22px] bg-slate-100">
                         <SafeImage
@@ -668,9 +693,10 @@ export default function BeritaPage() {
                           </span>
                         </div>
                       </div>
-                    </article>
+                    </motion.article>
                   ))}
-                </div>
+                  </AnimatePresence>
+                </motion.div>
               )}
             </section>
           )}
@@ -727,121 +753,136 @@ export default function BeritaPage() {
         </div>
 
         {/* =====================================================
-            MODAL DETAIL BACA BERITA
+            MODAL DETAIL BACA BERITA (ANIMATEPRESENCE)
         ===================================================== */}
-        {selectedBerita && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md"
-            onClick={() => setSelectedBerita(null)}
-          >
-            <div
-              className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[32px] border border-white/20 bg-white p-6 shadow-2xl sm:p-10"
-              onClick={(e) => e.stopPropagation()}
+        <AnimatePresence>
+          {selectedBerita && (
+            <motion.div
+              key="berita-modal-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2.5 sm:p-4 backdrop-blur-md"
+              onClick={() => setSelectedBerita(null)}
             >
-              {/* Tombol Tutup */}
-              <button
-                type="button"
-                onClick={() => setSelectedBerita(null)}
-                className="absolute right-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition-all hover:bg-rose-500 hover:text-white"
-                aria-label="Tutup"
+              <motion.div
+                key="berita-modal-panel"
+                initial={{ opacity: 0, scale: 0.93, y: 24 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 18 }}
+                transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl sm:rounded-[32px] border border-white/20 bg-white p-5 shadow-2xl sm:p-10"
+                onClick={(e) => e.stopPropagation()}
               >
-                ✕
-              </button>
-
-              {/* Meta Berita */}
-              <div className="pr-12">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-400">
-                  <span>{selectedBerita.tanggal}</span>
-                  <span className="text-rose-400">•</span>
-                  <span>{selectedBerita.waktu_baca}</span>
-                  {selectedBerita.highlight && (
-                    <>
-                      <span className="text-rose-400">•</span>
-                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-600">
-                        ★ Highlight
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl">
-                  {selectedBerita.judul}
-                </h2>
-
-                {/* Profil Penulis */}
-                <div className="mt-5 flex items-center gap-3 border-y border-slate-100 py-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-500 text-sm font-black text-white">
-                    {selectedBerita.penulis.charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">
-                      {selectedBerita.penulis}
-                    </p>
-                    <p className="text-xs text-slate-400">
-                      {selectedBerita.jabatan_penulis}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Foto Utama Berita */}
-              <div className="relative mt-6 h-64 w-full overflow-hidden rounded-[24px] bg-slate-100 sm:h-[420px]">
-                <SafeImage
-                  src={selectedBerita.foto_url}
-                  alt={selectedBerita.judul}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 896px"
-                  className="object-cover"
-                />
-              </div>
-
-              {/* Ringkasan & Isi Konten Lengkap */}
-              <div className="mt-8 space-y-5 text-[15px] leading-8 text-slate-700 sm:text-base">
-                {selectedBerita.konten.map((paragraf, index) => (
-                  <p key={`${selectedBerita.id}-${index}`}>{paragraf}</p>
-                ))}
-              </div>
-
-              {/* Baris Tombol Aksi & Bagikan */}
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="mr-1 text-xs font-semibold text-slate-400">
-                    Bagikan:
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSalinTautan(selectedBerita.slug)}
-                    className="rounded-full bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600 transition-all hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    {salinStatus ? "✓ Tautan Disalin" : "🔗 Salin Tautan"}
-                  </button>
-
-                  <a
-                    href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                      `${selectedBerita.judul} - Baca selengkapnya di warta resmi HMPS MPI: ${
-                        typeof window !== "undefined" ? window.location.origin : ""
-                      }${assetPath(`/berita#${selectedBerita.slug}`)}`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-600 transition-all hover:bg-emerald-500 hover:text-white"
-                  >
-                    WhatsApp
-                  </a>
-                </div>
-
-                <button
+                {/* Tombol Tutup */}
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => setSelectedBerita(null)}
-                  className="rounded-full bg-slate-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-rose-600"
+                  className="absolute right-4 top-4 sm:right-5 sm:top-5 z-20 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition-colors hover:bg-rose-500 hover:text-white cursor-pointer"
+                  aria-label="Tutup"
                 >
-                  Tutup
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+                  ✕
+                </motion.button>
+
+                {/* Meta Berita */}
+                <div className="pr-11 sm:pr-12">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-400">
+                    <span>{selectedBerita.tanggal}</span>
+                    <span className="text-rose-400">•</span>
+                    <span>{selectedBerita.waktu_baca}</span>
+                    {selectedBerita.highlight && (
+                      <>
+                        <span className="text-rose-400">•</span>
+                        <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-600">
+                          ★ Highlight
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  <h2 className="mt-3 sm:mt-4 text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl">
+                    {selectedBerita.judul}
+                  </h2>
+
+                  {/* Profil Penulis */}
+                  <div className="mt-4 sm:mt-5 flex items-center gap-3 border-y border-slate-100 py-3.5 sm:py-4">
+                    <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-500 text-sm font-black text-white">
+                      {selectedBerita.penulis.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        {selectedBerita.penulis}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {selectedBerita.jabatan_penulis}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Foto Utama Berita */}
+                <div className="relative mt-5 sm:mt-6 h-52 w-full overflow-hidden rounded-2xl sm:rounded-[24px] bg-slate-100 sm:h-[420px]">
+                  <SafeImage
+                    src={selectedBerita.foto_url}
+                    alt={selectedBerita.judul}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 896px"
+                    className="object-cover"
+                  />
+                </div>
+
+                {/* Ringkasan & Isi Konten Lengkap */}
+                <div className="mt-6 sm:mt-8 space-y-4 sm:space-y-5 text-sm sm:text-base leading-7 sm:leading-8 text-slate-700">
+                  {selectedBerita.konten.map((paragraf, index) => (
+                    <p key={`${selectedBerita.id}-${index}`}>{paragraf}</p>
+                  ))}
+                </div>
+
+                {/* Baris Tombol Aksi & Bagikan */}
+                <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-t border-slate-100 pt-5 sm:pt-6">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="mr-1 text-xs font-semibold text-slate-400">
+                      Bagikan:
+                    </span>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => handleSalinTautan(selectedBerita.slug)}
+                      className="rounded-full bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                    >
+                      {salinStatus ? "✓ Tautan Disalin" : "🔗 Salin Tautan"}
+                    </motion.button>
+
+                    <a
+                      href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                        `${selectedBerita.judul} - Baca selengkapnya di warta resmi HMPS MPI: ${
+                          typeof window !== "undefined" ? window.location.origin : ""
+                        }${assetPath(`/berita#${selectedBerita.slug}`)}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-600 transition-colors hover:bg-emerald-500 hover:text-white"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSelectedBerita(null)}
+                    className="w-full sm:w-auto rounded-full bg-slate-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-rose-600 cursor-pointer"
+                  >
+                    Tutup
+                  </motion.button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </>
   );

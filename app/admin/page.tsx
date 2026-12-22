@@ -21,6 +21,8 @@ import {
   setAdminToken,
 } from "@/lib/api";
 import { photoUrl } from "@/lib/assets";
+import { AnimatePresence, motion } from "framer-motion";
+import { SMOOTH_EASE } from "@/components/motion/MotionPrimitives";
 
 type AdminTab = "struktur" | "anggota" | "proker" | "berita" | "galeri";
 
@@ -702,13 +704,18 @@ export default function AdminPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[#f8f4ed] pt-32 pb-20 px-4 text-[#351313] flex items-center justify-center">
-          <div className="w-full max-w-md rounded-3xl border border-[#d8cbbd] bg-white p-8 shadow-[0_20px_60px_rgba(73,36,20,0.08)]">
+        <main className="min-h-screen bg-[#f8f4ed] pt-24 sm:pt-32 pb-20 px-4 text-[#351313] flex items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+            className="w-full max-w-md rounded-3xl border border-[#d8cbbd] bg-white p-6 sm:p-8 shadow-[0_20px_60px_rgba(73,36,20,0.08)]"
+          >
             <div className="mb-6">
               <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#8f2525]">
                 HMPS MPI • ASTRA KARSA 2026
               </span>
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-[#351313]">
+              <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-[#351313]">
                 Panel Admin
               </h1>
               <p className="mt-2 text-xs leading-6 text-[#735f5f]">
@@ -717,11 +724,18 @@ export default function AdminPage() {
               </p>
             </div>
 
-            {loginError && (
-              <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-                {loginError}
-              </div>
-            )}
+            <AnimatePresence>
+              {loginError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700"
+                >
+                  {loginError}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
@@ -738,15 +752,17 @@ export default function AdminPage() {
                 />
               </div>
 
-              <button
+              <motion.button
                 type="submit"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.97 }}
                 disabled={loginLoading}
-                className="w-full rounded-xl bg-[#8f2525] py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#701b1b] disabled:opacity-60"
+                className="w-full rounded-xl bg-[#8f2525] py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#701b1b] disabled:opacity-60 cursor-pointer"
               >
                 {loginLoading ? "Memverifikasi..." : "Masuk Panel Admin"}
-              </button>
+              </motion.button>
             </form>
-          </div>
+          </motion.div>
         </main>
       </>
     );
@@ -795,15 +811,20 @@ export default function AdminPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#f8f4ed] pt-28 pb-24 px-4 sm:px-8 text-[#351313]">
-        <div className="mx-auto max-w-6xl space-y-6">
+      <main className="min-h-screen bg-[#f8f4ed] pt-24 sm:pt-28 pb-20 sm:pb-24 px-3.5 sm:px-8 text-[#351313]">
+        <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
           {/* HEADER */}
-          <div className="flex flex-col gap-4 rounded-3xl border border-[#d8cbbd] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+            className="flex flex-col gap-4 rounded-3xl border border-[#d8cbbd] bg-white p-5 sm:p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+          >
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#8f2525]">
                 Manajemen Konten • PostgreSQL
               </span>
-              <h1 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight">
+              <h1 className="mt-1 text-xl sm:text-3xl font-black tracking-tight">
                 Panel Admin HMPS MPI
               </h1>
               <p className="mt-1 text-xs text-[#735f5f]">
@@ -812,72 +833,89 @@ export default function AdminPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
               <Link
                 href={activeTabInfo.href}
-                className="rounded-xl border border-[#d8cbbd] bg-[#fdfaf6] px-4 py-2 text-xs font-bold text-[#351313] transition hover:border-[#8f2525] hover:text-[#8f2525]"
+                className="col-span-2 sm:col-span-1 text-center rounded-xl border border-[#d8cbbd] bg-[#fdfaf6] px-4 py-2.5 sm:py-2 text-xs font-bold text-[#351313] transition hover:border-[#8f2525] hover:text-[#8f2525]"
               >
                 Lihat Halaman {activeTabInfo.label} ↗
               </Link>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={loadAllData}
                 disabled={loadingData}
-                className="rounded-xl border border-[#d8cbbd] bg-white px-4 py-2 text-xs font-bold text-[#5b3b3b] transition hover:border-[#8f2525] hover:text-[#8f2525] disabled:opacity-60"
+                className="rounded-xl border border-[#d8cbbd] bg-white px-4 py-2.5 sm:py-2 text-xs font-bold text-[#5b3b3b] transition hover:border-[#8f2525] hover:text-[#8f2525] disabled:opacity-60 cursor-pointer"
               >
                 {loadingData ? "Memuat..." : "Muat Ulang"}
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={handleLogout}
-                className="rounded-xl bg-[#351313] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8f2525]"
+                className="rounded-xl bg-[#351313] px-4 py-2.5 sm:py-2 text-xs font-bold text-white transition hover:bg-[#8f2525] cursor-pointer"
               >
                 Keluar
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           {/* TOAST */}
-          {feedback && (
-            <div
-              className={`flex items-center justify-between gap-4 rounded-2xl border px-5 py-3.5 text-xs font-bold shadow-sm ${
-                feedback.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-red-200 bg-red-50 text-red-800"
-              }`}
-            >
-              <span>{feedback.text}</span>
-              <button
-                type="button"
-                onClick={() => setFeedback(null)}
-                className="opacity-70 hover:opacity-100"
+          <AnimatePresence>
+            {feedback && (
+              <motion.div
+                key="admin-toast"
+                initial={{ opacity: 0, y: -12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                className={`flex items-center justify-between gap-4 rounded-2xl border px-4 sm:px-5 py-3.5 text-xs font-bold shadow-sm ${
+                  feedback.type === "success"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-red-200 bg-red-50 text-red-800"
+                }`}
               >
-                ✕
-              </button>
-            </div>
-          )}
+                <span>{feedback.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setFeedback(null)}
+                  className="opacity-70 hover:opacity-100 cursor-pointer"
+                >
+                  ✕
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* TABS */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {tabs.map((tab) => {
               const active = tab.key === activeTab;
               return (
-                <button
+                <motion.button
                   key={tab.key}
                   type="button"
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => {
                     setActiveTab(tab.key);
                     setFeedback(null);
                   }}
-                  className={`flex shrink-0 items-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold transition ${
+                  className={`relative flex shrink-0 items-center gap-2 rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3 text-xs font-bold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#8f2525] text-white shadow-md"
+                      ? "text-white"
                       : "border border-[#d8cbbd] bg-white text-[#5b3b3b] hover:bg-[#f3ece3]"
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="admin-active-tab"
+                      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                      className="absolute inset-0 rounded-2xl bg-[#8f2525] shadow-md"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+                    className={`relative z-10 rounded-full px-2 py-0.5 text-[10px] font-black ${
                       active
                         ? "bg-white/20 text-white"
                         : "bg-[#f3ece3] text-[#8f2525]"
@@ -885,10 +923,19 @@ export default function AdminPage() {
                   >
                     {tab.count}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+            >
 
           {/* =====================================================
               TAB 1: STRUKTUR KEPENGURUSAN (+ KELOLA DIVISI)
@@ -1040,18 +1087,18 @@ export default function AdminPage() {
                       Dipakai oleh data Struktur dan Anggota.
                     </p>
                   </div>
-                  <form onSubmit={handleAddDivisi} className="flex gap-2">
+                  <form onSubmit={handleAddDivisi} className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                     <input
                       type="text"
                       value={newDivisiNama}
                       onChange={(e) => setNewDivisiNama(e.target.value)}
                       placeholder="Nama divisi baru..."
-                      className="rounded-xl border border-[#d8cbbd] bg-[#fdfaf6] px-3 py-2 text-xs outline-none focus:border-[#8f2525]"
+                      className="w-full sm:w-auto rounded-xl border border-[#d8cbbd] bg-[#fdfaf6] px-3 py-2 text-xs outline-none focus:border-[#8f2525]"
                     />
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded-xl bg-[#351313] px-4 py-2 text-xs font-bold text-white hover:bg-[#8f2525] disabled:opacity-60"
+                      className="rounded-xl bg-[#351313] px-4 py-2 text-xs font-bold text-white hover:bg-[#8f2525] disabled:opacity-60 cursor-pointer"
                     >
                       + Divisi
                     </button>
@@ -1930,6 +1977,8 @@ export default function AdminPage() {
               </div>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </main>
     </>

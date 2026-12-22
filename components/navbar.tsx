@@ -5,6 +5,8 @@ import Image from "next/image";
 import { assetPath } from "@/lib/assets";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { SMOOTH_EASE } from "@/components/motion/MotionPrimitives";
 
 // --- SVG Icons ---
 function HomeIcon() {
@@ -72,7 +74,6 @@ function AdminIcon() {
   );
 }
 
-// --- Menu Items (Original Labels) ---
 const navLinks = [
   { name: "HOME", href: "/", icon: HomeIcon },
   { name: "TENTANG", href: "/tentang", icon: TentangIcon },
@@ -89,37 +90,26 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
-  // Deteksi scroll untuk background navbar
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 20);
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Tutup menu saat halaman berpindah
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
 
-  // Kunci scroll body saat menu HP terbuka
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = isOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [isOpen]);
 
-  // Tutup menu dengan tombol Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -139,159 +129,193 @@ export default function Navbar() {
 
   return (
     <>
-      <nav
+      <motion.nav
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: SMOOTH_EASE }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled 
-            ? "bg-gradient-to-r from-[#cd0000] to-[#770000] shadow-lg py-4 backdrop-blur-md" 
-            : "bg-gradient-to-r from-[#770000] to-[#cd0C0C] py-3 shadow-md"
+          scrolled
+            ? "bg-gradient-to-r from-[#b80000]/95 to-[#6d0000]/95 shadow-xl py-2.5 sm:py-3.5 backdrop-blur-lg"
+            : "bg-gradient-to-r from-[#770000] to-[#cd0C0C] py-2.5 sm:py-3 shadow-md"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center gap-3">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="bg-white p-1 rounded-full shadow-sm">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+              <motion.div
+                whileHover={{ rotate: -6, scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 360, damping: 20 }}
+                className="bg-white p-1 rounded-full shadow-sm shrink-0"
+              >
                 <Image
                   src={assetPath("/assets/logo-hmps.png")}
                   alt="Logo HMPS MPI"
-                  width={36}
-                  height={36}
-                  className="object-contain"
+                  width={34}
+                  height={34}
+                  className="w-7 h-7 sm:w-9 sm:h-9 object-contain"
                 />
-              </div>
-              <span className="font-bold text-lg text-white !text-white tracking-wide group-hover:opacity-90 transition-opacity">
+              </motion.div>
+              <span className="font-bold text-sm sm:text-base lg:text-lg text-white tracking-wide whitespace-nowrap truncate group-hover:opacity-90 transition-opacity">
                 HMPS MPI UIN SATU
               </span>
             </Link>
-            
-            {/* Menu Navigasi Desktop (Font & Style Asli) */}
-            <div className="hidden md:flex space-x-8 text-sm font-semibold text-white items-center">
+
+            {/* Menu Navigasi Desktop */}
+            <div className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs xl:text-sm font-semibold text-white">
               {navLinks.map((item) => {
                 const isActive = checkIsActive(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`transition-colors duration-200 ${
+                    className={`relative px-3 py-2 rounded-xl transition-colors duration-200 ${
                       isActive
-                        ? "text-[#D5B9B7] underline underline-offset-4 font-bold"
-                        : "text-white hover:text-[#D5B9B7]"
+                        ? "text-white font-bold"
+                        : "text-white/85 hover:text-white"
                     }`}
                   >
-                    {item.name}
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-xl bg-white/15 border border-white/20 shadow-inner"
+                      />
+                    )}
+                    <span className="relative z-10">{item.name}</span>
                   </Link>
                 );
               })}
             </div>
 
-            {/* Tombol Hamburger untuk HP */}
-            <div className="md:hidden flex items-center">
-              <button 
+            {/* Tombol Hamburger untuk HP & Tablet */}
+            <div className="lg:hidden flex items-center shrink-0">
+              <motion.button
                 type="button"
-                onClick={() => setIsOpen(!isOpen)} 
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setIsOpen(!isOpen)}
                 aria-label={isOpen ? "Tutup menu" : "Buka menu"}
-                className="text-white focus:outline-none p-2 bg-[#761313] hover:bg-[#8e1919] active:scale-95 rounded-lg backdrop-blur-sm transition-all"
+                aria-expanded={isOpen}
+                className="text-white focus:outline-none p-2 bg-[#761313]/90 hover:bg-[#8e1919] rounded-xl border border-white/15 backdrop-blur-sm transition-colors"
               >
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   {isOpen ? (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
                   ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" />
                   )}
                 </svg>
-              </button>
+              </motion.button>
             </div>
-
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
-      {/* Backdrop Dim saat menu HP terbuka */}
-      {isOpen && (
-        <div
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
-          aria-hidden="true"
-        />
-      )}
+      {/* Backdrop & Menu Dropdown HP/Tablet dengan AnimatePresence */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              key="mobile-nav-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 bg-black/65 backdrop-blur-sm z-40 lg:hidden"
+              aria-hidden="true"
+            />
 
-      {/* Menu Dropdown untuk HP (Font Asli, Kontras Terang & Elegan) */}
-      <div
-        className={`fixed inset-x-4 top-[64px] z-50 md:hidden transition-all duration-300 ease-out origin-top ${
-          isOpen
-            ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
-        }`}
-      >
-        <div className="bg-[#3a080d]/95 backdrop-blur-md border border-white/20 px-5 pt-3 pb-5 shadow-2xl rounded-2xl space-y-1 max-h-[calc(100vh-80px)] overflow-y-auto">
-          {navLinks.map((item, idx) => {
-            const isActive = checkIsActive(item.href);
-            const IconComponent = item.icon;
-            const isLast = idx === navLinks.length - 1;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 font-medium ${
-                  isActive
-                    ? "bg-white/20 text-white font-semibold shadow-inner"
-                    : `text-white hover:text-[#D5B9B7] hover:bg-white/10 ${isLast ? "" : "border-b border-white/10"}`
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <IconComponent />
-                  <span className="text-white hover:text-[#D5B9B7]">{item.name}</span>
+            <motion.div
+              key="mobile-nav-drawer"
+              initial={{ opacity: 0, y: -16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+              className="fixed inset-x-3 sm:inset-x-5 top-[64px] z-50 lg:hidden origin-top"
+            >
+              <div className="bg-[#3a080d]/95 backdrop-blur-xl border border-white/20 px-4 pt-3 pb-5 shadow-2xl rounded-2xl space-y-1 max-h-[calc(100vh-84px)] overflow-y-auto">
+                {navLinks.map((item, idx) => {
+                  const isActive = checkIsActive(item.href);
+                  const IconComponent = item.icon;
+                  const isLast = idx === navLinks.length - 1;
+                  return (
+                    <motion.div
+                      key={item.href}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        delay: idx * 0.035,
+                        duration: 0.28,
+                        ease: SMOOTH_EASE,
+                      }}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setIsOpen(false)}
+                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl transition-all duration-150 font-medium active:scale-[0.98] ${
+                          isActive
+                            ? "bg-white/20 text-white font-semibold shadow-inner"
+                            : `text-white hover:text-[#D5B9B7] hover:bg-white/10 ${isLast ? "" : "border-b border-white/10"}`
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <IconComponent />
+                          <span className="text-sm text-white">{item.name}</span>
+                        </div>
+
+                        {isActive ? (
+                          <span className="text-[11px] bg-white/25 text-white px-2.5 py-0.5 rounded-full font-semibold">
+                            Aktif
+                          </span>
+                        ) : (
+                          <svg className="w-4 h-4 text-white/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m9 5 7 7-7 7" />
+                          </svg>
+                        )}
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+
+                {/* Media Sosial Resmi di Bagian Bawah */}
+                <div className="pt-3 mt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-white/80 px-1 font-medium">
+                  <span className="text-white/60">Media Sosial:</span>
+                  <div className="flex items-center space-x-3">
+                    <a
+                      href="https://instagram.com/hmpsmpi"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-white hover:text-[#D5B9B7] transition-colors"
+                    >
+                      Instagram
+                    </a>
+                    <span className="text-white/30">&bull;</span>
+                    <a
+                      href="https://tiktok.com/@hmpsmpi"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-white hover:text-[#D5B9B7] transition-colors"
+                    >
+                      TikTok
+                    </a>
+                    <span className="text-white/30">&bull;</span>
+                    <a
+                      href="https://youtube.com/@hmpsmpi"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-white hover:text-[#D5B9B7] transition-colors"
+                    >
+                      YouTube
+                    </a>
+                  </div>
                 </div>
-
-                {isActive ? (
-                  <span className="text-xs bg-white/25 text-white px-2 py-0.5 rounded-full font-medium">
-                    Aktif
-                  </span>
-                ) : (
-                  <svg className="w-4 h-4 text-white/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m9 5 7 7-7 7" />
-                  </svg>
-                )}
-              </Link>
-            );
-          })}
-
-          {/* Media Sosial Resmi di Bagian Bawah */}
-          <div className="pt-3 mt-2 border-t border-white/15 flex items-center justify-between text-xs text-white/80 px-1 font-medium">
-            <span className="text-white/60">Media Sosial:</span>
-            <div className="flex items-center space-x-3">
-              <a
-                href="https://instagram.com/hmpsmpi"
-                target="_blank"
-                rel="noreferrer"
-                className="text-white hover:text-[#D5B9B7] transition-colors"
-              >
-                Instagram
-              </a>
-              <span className="text-white/30">&bull;</span>
-              <a
-                href="https://tiktok.com/@hmpsmpi"
-                target="_blank"
-                rel="noreferrer"
-                className="text-white hover:text-[#D5B9B7] transition-colors"
-              >
-                TikTok
-              </a>
-              <span className="text-white/30">&bull;</span>
-              <a
-                href="https://youtube.com/@hmpsmpi"
-                target="_blank"
-                rel="noreferrer"
-                className="text-white hover:text-[#D5B9B7] transition-colors"
-              >
-                YouTube
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

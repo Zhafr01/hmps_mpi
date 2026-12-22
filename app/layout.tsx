@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Poppins } from "next/font/google";
+import SiteMotionShell from "@/components/motion/SiteMotionShell";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -18,7 +19,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id">
-      <body className={poppins.className}>{children}</body>
+      <body className={poppins.className}>
+        <SiteMotionShell>{children}</SiteMotionShell>
+      </body>
     </html>
   );
 }

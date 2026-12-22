@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { fetchApi } from "@/lib/api";
 import { photoUrl } from "@/lib/assets";
 import Navbar from "@/components/navbar";
+import { AnimatePresence, motion } from "framer-motion";
+import { SMOOTH_EASE } from "@/components/motion/MotionPrimitives";
 
 export default function AnggotaPage() {
   const [anggotaList, setAnggotaList] = useState<any[]>([]);
@@ -87,7 +89,7 @@ export default function AnggotaPage() {
     <>
       <Navbar />
 
-      <main className="relative min-h-screen overflow-hidden bg-grid-maroon px-4 pb-20 pt-32 text-white">
+      <main className="relative min-h-screen overflow-hidden bg-grid-maroon px-4 pb-20 pt-24 sm:px-6 sm:pt-32 text-white">
 
         {/* BACKGROUND GLOW */}
 
@@ -141,22 +143,19 @@ export default function AnggotaPage() {
 
           {/* HEADER */}
 
-          <div className="mb-10 text-center">
-
-            <div
-              
-            >
-              
-              
-            </div>
-
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+            className="mb-8 sm:mb-10 text-center"
+          >
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#d5b9b7] sm:text-sm">
               KELUARGA BESAR
             </p>
 
             <h1
               className="
-                text-4xl
+                text-3xl
                 font-black
                 uppercase
                 tracking-tight
@@ -179,7 +178,7 @@ export default function AnggotaPage() {
               <div className="h-px w-12 bg-red-500/60" />
             </div>
 
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-gray-200 sm:text-base">
+            <p className="mx-auto max-w-2xl text-xs sm:text-sm md:text-base leading-relaxed text-gray-200">
               Seluruh Anggota Aktif Himpunan Mahasiswa Program Studi
               Manajemen Pendidikan Islam Kabinet{" "}
               <span className="font-bold text-red-300">
@@ -187,8 +186,7 @@ export default function AnggotaPage() {
               </span>
               .
             </p>
-
-          </div>
+          </motion.div>
 
           {/* SEARCH */}
 
@@ -278,66 +276,33 @@ export default function AnggotaPage() {
 
           {/* FILTER DIVISI */}
 
-          <div className="mb-10 flex flex-wrap justify-center gap-2">
-
+          <div className="no-scrollbar mb-8 sm:mb-10 flex flex-nowrap overflow-x-auto sm:flex-wrap sm:justify-center gap-2 pb-1">
             {divisiList.map((div) => {
               const active = selectedDivisi === div;
 
               return (
-                <button
+                <motion.button
                   key={div}
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => setSelectedDivisi(div)}
-                  className={
+                  className={`relative shrink-0 rounded-xl px-3.5 sm:px-4 py-2 sm:py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                     active
-                      ? `
-                        rounded-xl
-                        border
-                        border-red-400
-                        bg-gradient-to-r
-                        from-red-900
-                        to-red-600
-                        px-4
-                        py-2.5
-                        text-[10px]
-                        font-bold
-                        uppercase
-                        tracking-widest
-                        text-white
-                        shadow-[0_0_20px_rgba(255,23,68,0.45)]
-                        transition
-                        duration-300
-                        hover:scale-105
-                        sm:text-xs
-                      `
-                      : `
-                        rounded-xl
-                        border
-                        border-white/20
-                        bg-black/30
-                        px-4
-                        py-2.5
-                        text-[10px]
-                        font-bold
-                        uppercase
-                        tracking-widest
-                        text-[#d5b9b7]
-                        backdrop-blur-md
-                        transition
-                        duration-300
-                        hover:border-red-400/50
-                        hover:bg-red-900/20
-                        hover:text-white
-                        hover:shadow-[0_0_15px_rgba(255,23,68,0.2)]
-                        sm:text-xs
-                      `
-                  }
+                      ? "text-white"
+                      : "border border-white/20 bg-black/30 text-[#d5b9b7] backdrop-blur-md hover:border-red-400/50 hover:bg-red-900/20 hover:text-white"
+                  }`}
                 >
-                  {div}
-                </button>
+                  {active && (
+                    <motion.span
+                      layoutId="anggota-divisi-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                      className="absolute inset-0 rounded-xl border border-red-400 bg-gradient-to-r from-red-900 to-red-600 shadow-[0_0_20px_rgba(255,23,68,0.45)]"
+                    />
+                  )}
+                  <span className="relative z-10">{div}</span>
+                </motion.button>
               );
             })}
-
           </div>
 
           {/* JUMLAH DATA */}
@@ -425,29 +390,38 @@ export default function AnggotaPage() {
           {/* GRID */}
 
           {!loading && filteredAnggota.length > 0 && (
-            <div
+            <motion.div
+              layout
               className="
                 grid
                 grid-cols-1
-                gap-6
+                gap-4
                 sm:grid-cols-2
+                sm:gap-6
                 md:grid-cols-3
                 lg:grid-cols-4
               "
             >
-
-              {filteredAnggota.map((mhs) => (
-                <div
-                  key={mhs.id}
-                  className="
-                    group
-                    relative
-                    rounded-3xl
-                    transition-all
-                    duration-500
-                    hover:-translate-y-2
-                  "
-                >
+              <AnimatePresence mode="popLayout">
+                {filteredAnggota.map((mhs, idx) => (
+                  <motion.div
+                    key={mhs.id}
+                    layout
+                    initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={{
+                      duration: 0.35,
+                      delay: Math.min(idx * 0.035, 0.25),
+                      ease: SMOOTH_EASE,
+                    }}
+                    whileHover={{ y: -6 }}
+                    className="
+                      group
+                      relative
+                      rounded-3xl
+                    "
+                  >
 
                   {/* GLOW DI BELAKANG CARD */}
 
@@ -486,7 +460,7 @@ export default function AnggotaPage() {
 
                     {/* FOTO */}
 
-                    <div className="relative h-80 w-full overflow-hidden bg-black/30">
+                    <div className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden bg-black/30">
 
                       <img
                         src={photoUrl(mhs.foto_url, "/assets/logo-hmps.png")}
@@ -634,10 +608,11 @@ export default function AnggotaPage() {
 
                   </div>
 
-                </div>
+                </motion.div>
               ))}
+              </AnimatePresence>
 
-            </div>
+            </motion.div>
           )}
 
         </div>

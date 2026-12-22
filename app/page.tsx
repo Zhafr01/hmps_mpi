@@ -7,6 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/navbar";
 import { motion } from "framer-motion";
+import { Reveal, SMOOTH_EASE } from "@/components/motion/MotionPrimitives";
 
 type Struktur = {
   id?: string;
@@ -197,16 +198,31 @@ export default function Home() {
     };
   });
 
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   if (loading) {
     return (
       <main className="min-h-screen bg-[#f4f0e9] flex items-center justify-center text-[#171717]">
-        <div className="text-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center"
+        >
           <div className="mx-auto mb-5 h-10 w-10 rounded-full border-2 border-[#ddd5ca] border-t-[#8e1515] animate-spin" />
           <p className="text-xs font-bold tracking-[0.25em]">HMPS MPI</p>
           <p className="mt-2 text-[10px] tracking-widest text-black/40">
             MEMUAT...
           </p>
-        </div>
+        </motion.div>
       </main>
     );
   }
@@ -459,7 +475,7 @@ export default function Home() {
 
         <section
           id="home"
-          className="min-h-screen relative flex items-center justify-center px-6 md:px-10 lg:px-16 pt-32 pb-16 overflow-hidden"
+          className="min-h-screen relative flex items-center justify-center px-4 sm:px-6 md:px-10 lg:px-16 pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-16 overflow-hidden"
         >
           {/* HERO DECORATION — VISUAL SYSTEM */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -518,23 +534,27 @@ export default function Home() {
 
           </div>
 
-          <div className="relative z-10 max-w-[1200px] w-full mx-auto flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
+          <div className="relative z-10 max-w-[1200px] w-full mx-auto flex flex-col md:flex-row items-center justify-center gap-8 sm:gap-12 lg:gap-24">
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="relative w-full max-w-[280px] md:max-w-[350px] lg:max-w-[420px] flex-shrink-0"
+              initial={{ opacity: 0, x: -30, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.8, ease: SMOOTH_EASE }}
+              className="relative w-full max-w-[205px] sm:max-w-[270px] md:max-w-[340px] lg:max-w-[420px] flex-shrink-0"
             >
               <div className="absolute -top-2 -right-2 md:-top-4 md:-right-6 lg:-top-6 lg:-right-8 z-20">
-                <div className="w-20 h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full bg-[#8f1515] text-white flex items-center justify-center text-center p-2 shadow-xl shadow-black/10 hover:scale-105 transition-transform">
-                  <p className="text-[9px] md:text-[10px] lg:text-xs font-bold leading-tight tracking-[0.1em]">
+                <motion.div
+                  whileHover={{ scale: 1.08, rotate: 6 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                  className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full bg-[#8f1515] text-white flex items-center justify-center text-center p-2 shadow-xl shadow-black/10"
+                >
+                  <p className="text-[8px] sm:text-[9px] md:text-[10px] lg:text-xs font-bold leading-tight tracking-[0.1em]">
                     KREATIF
                     <br />
                     INOVATIF
                     <br />
                     PRODUKTIF
                   </p>
-                </div>
+                </motion.div>
               </div>
 
               <div className="absolute inset-[7%] rounded-full border border-[#9d1515]/10 animate-ring-pulse" />
@@ -576,8 +596,8 @@ export default function Home() {
               </div>
 
               <div className="relative">
-                <div className="absolute -left-5 top-2 bottom-2 w-1 rounded-full bg-[#9d1515] shadow-[0_0_24px_rgba(157,21,21,.45)]" />
-                <h1 className="text-[clamp(3.8rem,7.5vw,7.2rem)] leading-[0.82] font-black tracking-[-0.065em] text-[#171717]">
+                <div className="hidden sm:block absolute -left-5 top-2 bottom-2 w-1 rounded-full bg-[#9d1515] shadow-[0_0_24px_rgba(157,21,21,.45)]" />
+                <h1 className="text-[clamp(2.85rem,12vw,7.2rem)] leading-[0.84] font-black tracking-[-0.06em] text-[#171717]">
                   HMPS
                   <br />
                   <span className="relative text-[#9d1515]">MPI<span className="text-[#171717]">.</span></span>
@@ -585,32 +605,40 @@ export default function Home() {
                 <div className="absolute -right-5 top-0 hidden lg:block text-[9px] font-black tracking-[0.4em] [writing-mode:vertical-rl] text-[#9d1515]/60">MANAGEMENT EDUCATION</div>
               </div>
 
-              <p className="mt-6 lg:mt-8 max-w-lg text-base md:text-lg leading-relaxed text-black/60 font-medium">
+              <p className="mt-5 sm:mt-6 lg:mt-8 max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-black/60 font-medium">
                 Himpunan Mahasiswa Program Studi Manajemen Pendidikan Islam.
                 Ruang untuk bertumbuh, bergerak, dan menciptakan sesuatu yang
                 berarti.
               </p>
 
-              <div className="mt-8 lg:mt-10 flex flex-wrap justify-center md:justify-start gap-4">
-                <a
-                  href="#tentang"
-                  className="group glass-highlight inline-flex items-center gap-4 bg-[#8f1515] text-white px-8 py-4 text-sm font-bold hover:bg-[#741010] shadow-lg shadow-[#8f1515]/20 hover:shadow-[#8f1515]/40 transition-all rounded-sm"
+              <div className="mt-7 sm:mt-8 lg:mt-10 flex flex-col sm:flex-row w-full sm:w-auto justify-center md:justify-start gap-3 sm:gap-4">
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 360, damping: 22 }}
+                  onClick={() => scrollToSection("tentang")}
+                  className="group glass-highlight inline-flex w-full sm:w-auto items-center justify-center gap-4 bg-[#8f1515] text-white px-7 sm:px-8 py-3.5 sm:py-4 text-sm font-bold hover:bg-[#741010] shadow-lg shadow-[#8f1515]/20 hover:shadow-[#8f1515]/40 transition-colors rounded-xl sm:rounded-sm cursor-pointer"
                 >
                   Tentang Kami
                   <span className="text-lg group-hover:translate-x-1 transition-transform">
                     →
                   </span>
-                </a>
+                </motion.button>
 
-                <a
-                  href="#struktur"
-                  className="inline-flex items-center gap-3 border-2 border-black/10 px-8 py-4 text-sm font-bold hover:border-black/30 hover:bg-black/5 transition-all rounded-sm"
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 360, damping: 22 }}
+                  onClick={() => scrollToSection("struktur")}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-3 border-2 border-black/15 px-7 sm:px-8 py-3.5 sm:py-4 text-sm font-bold hover:border-black/35 hover:bg-black/5 transition-colors rounded-xl sm:rounded-sm cursor-pointer"
                 >
                   Struktur Organisasi
-                </a>
+                </motion.button>
               </div>
 
-              <div className="mt-12 lg:mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-xl bg-white/70 backdrop-blur-md p-4 rounded-xl border border-[#9d1515]/20">
+              <div className="mt-8 sm:mt-12 lg:mt-16 grid grid-cols-3 gap-2 sm:gap-4 w-full max-w-xl bg-white/70 backdrop-blur-md p-2.5 sm:p-4 rounded-2xl border border-[#9d1515]/20">
                 {[
                   { value: `${anggotaList.length}+`, label: "ANGGOTA" },
                   { value: `${Object.keys(divisiMap).length}`, label: "DIVISI" },
@@ -620,12 +648,13 @@ export default function Home() {
                     key={stat.label}
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.7 + i * 0.12 }}
-                    className="group relative overflow-hidden rounded-2xl border-2 border-[#9d1515]/30 bg-white/80 backdrop-blur-lg px-4 py-5 md:px-6 md:py-6 shadow-[0_15px_45px_rgba(23,23,23,.06)] hover:-translate-y-1 hover:border-[#9d1515]/40 hover:shadow-[0_20px_50px_rgba(157,21,21,.12)] transition-all"
+                    transition={{ delay: 0.45 + i * 0.1, ease: SMOOTH_EASE }}
+                    whileHover={{ y: -4, scale: 1.02 }}
+                    className="group relative overflow-hidden rounded-xl sm:rounded-2xl border border-[#9d1515]/25 sm:border-2 sm:border-[#9d1515]/30 bg-white/85 backdrop-blur-lg px-2.5 py-3.5 sm:px-5 sm:py-5 md:px-6 md:py-6 shadow-[0_10px_30px_rgba(23,23,23,.06)] hover:border-[#9d1515]/45 transition-colors text-center sm:text-left"
                   >
                     <div className="absolute -right-5 -top-5 w-16 h-16 rounded-full bg-[#9d1515]/[0.07] blur-xl group-hover:scale-150 transition-transform" />
-                    <p className="relative text-2xl md:text-3xl lg:text-4xl font-black text-[#171717]">{stat.value}</p>
-                    <p className="relative mt-1 text-[8px] md:text-[9px] uppercase tracking-[0.22em] text-[#171717]/45 font-bold">{stat.label}</p>
+                    <p className="relative text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-[#171717]">{stat.value}</p>
+                    <p className="relative mt-1 text-[8px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#171717]/45 font-bold">{stat.label}</p>
                   </motion.div>
                 ))}
               </div>
@@ -658,7 +687,7 @@ export default function Home() {
             TENTANG
         ===================================================== */}
 
-        <section id="tentang" className="relative overflow-hidden px-6 md:px-10 lg:px-16 py-32">
+        <section id="tentang" className="relative overflow-hidden px-4 sm:px-6 md:px-10 lg:px-16 py-20 sm:py-28 lg:py-32">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             <div className="absolute -right-32 -top-32 w-96 h-96 rounded-full border border-[#9d1515]/10 animate-spin-slow" />
             <div className="absolute right-[7%] top-24 w-24 h-24 rounded-full bg-[#9d1515]/[0.05] blur-2xl animate-glow" />
@@ -671,27 +700,29 @@ export default function Home() {
               <span className="w-2 h-2 rounded-full bg-[#9d1515] animate-pulse" />
               <span className="text-[8px] font-black tracking-[.3em] text-black/35">GROW • MOVE • IMPACT</span>
             </div>
-            <div className="grid lg:grid-cols-[.75fr_1.25fr] gap-16">
-              <div>
+            <div className="grid lg:grid-cols-[.75fr_1.25fr] gap-10 lg:gap-16">
+              <Reveal y={28}>
                 <p className="text-xs font-bold tracking-[0.25em] text-[#9d1515]">
                   TENTANG KAMI
                 </p>
 
-                <h2 className="mt-5 text-5xl md:text-7xl font-black tracking-[-0.06em] leading-[0.9]">
+                <h2 className="mt-4 sm:mt-5 text-4xl sm:text-5xl md:text-7xl font-black tracking-[-0.06em] leading-[0.9]">
                   Bukan hanya
                   <br />
                   <span className="text-[#9d1515]">organisasi.</span>
                 </h2>
-              </div>
+              </Reveal>
 
               <div className="max-w-3xl">
-                <p className="text-2xl md:text-3xl font-medium leading-[1.35]">
-                  HMPS MPI menjadi tempat mahasiswa Manajemen Pendidikan Islam
-                  untuk belajar memimpin, bekerja bersama, dan memberikan
-                  kontribusi nyata.
-                </p>
+                <Reveal delay={0.1} y={24}>
+                  <p className="text-xl sm:text-2xl md:text-3xl font-medium leading-[1.4]">
+                    HMPS MPI menjadi tempat mahasiswa Manajemen Pendidikan Islam
+                    untuk belajar memimpin, bekerja bersama, dan memberikan
+                    kontribusi nyata.
+                  </p>
+                </Reveal>
 
-                <div className="mt-12 grid md:grid-cols-3 gap-8 border-t border-black/10 pt-8">
+                <div className="mt-8 sm:mt-12 grid sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 border-t border-black/10 pt-8">
                   <AboutPoint
                     number="01"
                     title="INOVATIF"
@@ -721,7 +752,7 @@ export default function Home() {
 
         <section
           id="struktur"
-          className="relative overflow-hidden bg-[#650b0b] text-white px-5 md:px-8 lg:px-16 py-28 md:py-36"
+          className="relative overflow-hidden bg-[#650b0b] text-white px-4 sm:px-6 md:px-8 lg:px-16 py-20 sm:py-28 md:py-36"
         >
           {/* BACKGROUND GRID */}
           <div
@@ -840,33 +871,33 @@ export default function Home() {
             QUOTE
         ===================================================== */}
 
-        <section className="relative overflow-hidden px-6 md:px-10 lg:px-16 py-36">
+        <section className="relative overflow-hidden px-4 sm:px-6 md:px-10 lg:px-16 py-20 sm:py-28 lg:py-36">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full border border-[#9d1515]/[0.06] animate-spin-slow" />
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full bg-[#9d1515]/[0.035] blur-3xl animate-glow" />
-            <div className="absolute top-20 left-[12%] text-9xl font-serif text-[#9d1515]/[0.06]">“</div>
-            <div className="absolute bottom-0 right-[12%] text-9xl font-serif text-[#9d1515]/[0.06]">”</div>
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[520px] h-[320px] sm:h-[520px] rounded-full border border-[#9d1515]/[0.06] animate-spin-slow" />
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] sm:w-[340px] h-[240px] sm:h-[340px] rounded-full bg-[#9d1515]/[0.035] blur-3xl animate-glow" />
+            <div className="hidden sm:block absolute top-20 left-[12%] text-9xl font-serif text-[#9d1515]/[0.06]">“</div>
+            <div className="hidden sm:block absolute bottom-0 right-[12%] text-9xl font-serif text-[#9d1515]/[0.06]">”</div>
           </div>
 
-          <div className="relative z-10 max-w-5xl mx-auto text-center">
+          <Reveal scale={0.96} y={26} className="relative z-10 max-w-5xl mx-auto text-center">
             <p className="text-[10px] font-bold tracking-[0.3em] text-[#9d1515]">
               ASTRA KARSA 2026
             </p>
 
-            <h2 className="mt-8 text-4xl md:text-6xl lg:text-7xl font-black tracking-[-0.05em] leading-[1]">
+            <h2 className="mt-6 sm:mt-8 text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-[-0.04em] sm:tracking-[-0.05em] leading-[1.08] sm:leading-[1]">
               “Kreatif dalam gagasan,
               <br />
               <span className="text-[#9d1515]">
                 nyata dalam tindakan.”
               </span>
             </h2>
-          </div>
+          </Reveal>
         </section>
 
         {/* =====================================================
             MEDIA SOSIAL — STANDALONE
         ===================================================== */}
-        <section id="medsos" className="relative overflow-hidden px-6 md:px-10 lg:px-16 py-24 md:py-32 bg-[#eee9e1]">
+        <section id="medsos" className="relative overflow-hidden px-4 sm:px-6 md:px-10 lg:px-16 py-16 sm:py-24 md:py-32 bg-[#eee9e1]">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             <div className="absolute -left-32 top-10 w-80 h-80 rounded-full bg-[#9d1515]/10 blur-[90px] animate-glow" />
             <div className="absolute -right-24 bottom-0 w-96 h-96 rounded-full bg-[#b98a67]/10 blur-[100px] animate-glow" style={{ animationDelay: "1.4s" }} />
@@ -887,7 +918,7 @@ export default function Home() {
                   <span className="w-10 h-[2px] bg-[#9d1515]" />
                   <span className="text-[10px] font-black tracking-[.32em] text-[#9d1515]">CONNECT WITH US</span>
                 </div>
-                <h2 className="mt-5 text-5xl md:text-7xl font-black tracking-[-.065em] leading-[.88]">
+                <h2 className="mt-4 sm:mt-5 text-4xl sm:text-5xl md:text-7xl font-black tracking-[-.055em] sm:tracking-[-.065em] leading-[.92] sm:leading-[.88]">
                   Ikuti <span className="text-[#9d1515]">pergerakan</span> kami.
                 </h2>
               </div>
@@ -996,12 +1027,22 @@ export default function Home() {
                 </div>
 
                 <div className="mt-8 flex md:justify-end gap-4">
-                  <a
-                    href="#home"
-                    className="border border-white/20 px-5 py-3 text-xs font-bold hover:bg-white hover:text-[#8f1515] transition"
+                  <motion.button
+                    type="button"
+                    onClick={scrollToTop}
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 20 }}
+                    className="inline-flex items-center gap-2 border border-white/25 rounded-full px-6 py-3 text-xs font-bold hover:bg-white hover:text-[#8f1515] transition-colors cursor-pointer"
                   >
-                    Kembali ke atas ↑
-                  </a>
+                    <span>Kembali ke atas</span>
+                    <motion.span
+                      animate={{ y: [0, -3, 0] }}
+                      transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      ↑
+                    </motion.span>
+                  </motion.button>
                 </div>
               </div>
             </div>
@@ -1084,11 +1125,11 @@ function StructureCardCarousel({ cards }: { cards: BPHCardData[] }) {
     while (position < -total / 2) position += total;
 
     if (position === -2) {
-      return "-translate-x-[75px] sm:-translate-x-[120px] -rotate-[12deg] sm:-rotate-[15deg] scale-75 opacity-50 z-10 cursor-pointer";
+      return "-translate-x-[54px] sm:-translate-x-[120px] -rotate-[10deg] sm:-rotate-[15deg] scale-75 opacity-45 z-10 cursor-pointer";
     }
 
     if (position === -1) {
-      return "-translate-x-[40px] sm:-translate-x-[60px] -rotate-[6deg] sm:-rotate-[8deg] scale-90 opacity-75 z-20 cursor-pointer";
+      return "-translate-x-[30px] sm:-translate-x-[60px] -rotate-[5deg] sm:-rotate-[8deg] scale-90 opacity-75 z-20 cursor-pointer";
     }
 
     if (position === 0) {
@@ -1096,11 +1137,11 @@ function StructureCardCarousel({ cards }: { cards: BPHCardData[] }) {
     }
 
     if (position === 1) {
-      return "translate-x-[40px] sm:translate-x-[60px] rotate-[6deg] sm:rotate-[8deg] scale-90 opacity-75 z-20 cursor-pointer";
+      return "translate-x-[30px] sm:translate-x-[60px] rotate-[5deg] sm:rotate-[8deg] scale-90 opacity-75 z-20 cursor-pointer";
     }
 
     if (position === 2) {
-      return "translate-x-[75px] sm:translate-x-[120px] rotate-[12deg] sm:rotate-[15deg] scale-75 opacity-50 z-10 cursor-pointer";
+      return "translate-x-[54px] sm:translate-x-[120px] rotate-[10deg] sm:rotate-[15deg] scale-75 opacity-45 z-10 cursor-pointer";
     }
 
     return "opacity-0 pointer-events-none scale-50";
@@ -1151,7 +1192,7 @@ function StructureCardCarousel({ cards }: { cards: BPHCardData[] }) {
       onTouchEnd={handleTouchEnd}
     >
       {/* 3D CAROUSEL STACK */}
-      <div className="relative w-[290px] sm:w-[320px] h-[430px] sm:h-[450px] [perspective:1000px]">
+      <div className="relative w-[235px] sm:w-[320px] h-[365px] sm:h-[450px] [perspective:1000px]">
         {cards.map((card, index) => {
           const isActive = index === active;
           return (
@@ -1167,51 +1208,55 @@ function StructureCardCarousel({ cards }: { cards: BPHCardData[] }) {
       </div>
 
       {/* BUTTON CONTROLS */}
-      <div className="flex items-center gap-4 mt-10">
-        <button
+      <div className="flex items-center gap-3 sm:gap-4 mt-8 sm:mt-10">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.92 }}
           onClick={prevCard}
           aria-label="Previous card"
           className="
-            px-5 py-3
+            px-4 sm:px-5 py-2.5 sm:py-3
             rounded-xl
             bg-black
             text-white
             hover:bg-gray-800
-            active:scale-95
             transition
             border border-white/10
             shadow-xl
-            font-bold text-sm
+            font-bold text-xs sm:text-sm cursor-pointer
           "
         >
           ← Prev
-        </button>
+        </motion.button>
 
         {/* Counter indicator */}
-        <div className="px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md text-xs font-bold tracking-widest text-white/70">
+        <div className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md text-xs font-bold tracking-widest text-white/70">
           <span className="text-red-300 font-black">{active + 1}</span>
           <span className="mx-1 text-white/30">/</span>
           <span>{cards.length}</span>
         </div>
 
-        <button
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.92 }}
           onClick={nextCard}
           aria-label="Next card"
           className="
-            px-5 py-3
+            px-4 sm:px-5 py-2.5 sm:py-3
             rounded-xl
             bg-black
             text-white
             hover:bg-gray-800
-            active:scale-95
             transition
             border border-white/10
             shadow-xl
-            font-bold text-sm
+            font-bold text-xs sm:text-sm cursor-pointer
           "
         >
           Next →
-        </button>
+        </motion.button>
       </div>
 
       {/* QUICK DOTS */}

@@ -5,6 +5,13 @@ import Image from "next/image";
 import Navbar from "@/components/navbar";
 import { fetchApi } from "@/lib/api";
 import { photoUrl } from "@/lib/assets";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Reveal,
+  SMOOTH_EASE,
+  StaggerItem,
+  StaggerList,
+} from "@/components/motion/MotionPrimitives";
 
 interface DivisiRow {
   id: string;
@@ -295,41 +302,48 @@ export default function StrukturPage() {
           />
         </div>
 
-        {/* =====================================================
-            HERO
-        ====================================================== */}
-        <section className="relative px-5 pt-32 sm:px-8 lg:px-12">
+        {/* HERO */}
+        <section className="relative px-4 pt-24 sm:px-8 sm:pt-32 lg:px-12">
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-              {/* Headline */}
-              <div>
+            <div className="grid gap-8 sm:gap-14 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: SMOOTH_EASE }}
+              >
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold tracking-[0.3em] text-[#8f2525]">
+                  <span className="text-xs font-bold tracking-[0.28em] text-[#8f2525]">
                     Peta Organisasi
                   </span>
                 </div>
 
-                <h1 className="mt-5 text-6xl font-black leading-[0.92] tracking-[-0.04em] text-[#351313] sm:text-7xl lg:text-[6.5rem]">
+                <h1 className="mt-4 sm:mt-5 text-4xl font-black leading-[0.94] tracking-[-0.04em] text-[#351313] sm:text-6xl lg:text-[6.5rem]">
                   Struktur
                   <br />
                   <span className="text-[#8f2525]">Astra Karsa</span>
                 </h1>
-              </div>
+              </motion.div>
 
-              {/* Description block with sync button */}
-              <div className="border-l border-[#d9cbbd] pl-7">
-                <p className="text-base leading-8 text-[#6b5555]">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.12, ease: SMOOTH_EASE }}
+                className="border-l-2 border-[#d9cbbd] pl-5 sm:pl-7"
+              >
+                <p className="text-sm sm:text-base leading-7 sm:leading-8 text-[#6b5555]">
                   Susunan kepengurusan Himpunan Mahasiswa Program Studi
                   Manajemen Pendidikan Islam, dalam satu kesatuan organisasi
                   Kabinet Astra Karsa periode 2026.
                 </p>
 
                 <div className="mt-4 flex items-center gap-4">
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => fetchData()}
                     disabled={isSyncing}
-                    className="inline-flex items-center gap-2 text-xs font-bold text-[#8f2525] transition hover:text-[#5d1717] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 text-xs font-bold text-[#8f2525] transition hover:text-[#5d1717] disabled:opacity-50 cursor-pointer"
                   >
                     <svg
                       className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`}
@@ -345,132 +359,137 @@ export default function StrukturPage() {
                       />
                     </svg>
                     Sinkronkan Data Struktur
-                  </button>
+                  </motion.button>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
-            {/* Stat ticker — data tabel struktur */}
-            <div className="mt-16 grid grid-cols-3 divide-x divide-[#d9cfc2] border-y border-[#d9cfc2]">
-              <div className="py-6 pr-6">
-                <div className="text-4xl font-black text-[#8f2525] sm:text-5xl">
+            <Reveal
+              delay={0.18}
+              className="mt-10 sm:mt-16 grid grid-cols-3 divide-x divide-[#d9cfc2] border-y border-[#d9cfc2]"
+            >
+              <div className="py-4 sm:py-6 pr-2 sm:pr-6">
+                <div className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#8f2525]">
                   2026
                 </div>
-                <div className="mt-1 text-xs text-[#927d7d]">
+                <div className="mt-1 text-[10px] sm:text-xs text-[#927d7d]">
                   Periode kepengurusan
                 </div>
               </div>
-              <div className="py-6 px-6">
-                <div className="text-4xl font-black text-[#8f2525] sm:text-5xl">
+              <div className="py-4 sm:py-6 px-3 sm:px-6">
+                <div className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#8f2525]">
                   {loading ? "--" : String(departmentalDivisi.length).padStart(2, "0")}
                 </div>
-                <div className="mt-1 text-xs text-[#927d7d]">
+                <div className="mt-1 text-[10px] sm:text-xs text-[#927d7d]">
                   Divisi aktif
                 </div>
               </div>
-              <div className="py-6 pl-6">
-                <div className="text-4xl font-black text-[#8f2525] sm:text-5xl">
+              <div className="py-4 sm:py-6 pl-3 sm:pl-6">
+                <div className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#8f2525]">
                   {loading ? "--" : `${strukturList.length}`}
                 </div>
-                <div className="mt-1 text-xs text-[#927d7d]">
+                <div className="mt-1 text-[10px] sm:text-xs text-[#927d7d]">
                   Pengurus di struktur
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* =====================================================
-            BPH — BPH dari tabel struktur
-        ====================================================== */}
-        <section className="relative px-5 py-24 sm:px-8 lg:px-12">
+        {/* BPH — BPH dari tabel struktur */}
+        <section className="relative px-4 py-16 sm:px-8 sm:py-24 lg:px-12">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <Reveal className="mb-10 sm:mb-14 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <span className="text-xs font-bold tracking-[0.25em] text-[#8f2525]">
                   Kepemimpinan
                 </span>
-                <h2 className="mt-2 text-3xl font-black text-[#351313] sm:text-4xl">
+                <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-black text-[#351313]">
                   Badan Pengurus Harian
                 </h2>
               </div>
               <p className="max-w-md text-xs leading-6 text-[#8a7676]">
-                Data BPH dimuat langsung dari tabel <code>struktur</code> di PostgreSQL melalui backend API.
+                Susunan pimpinan inti yang mengoordinasikan seluruh program kerja dan divisi.
               </p>
-            </div>
+            </Reveal>
 
             <div className="mx-auto max-w-4xl">
-              {/* PEMBINA */}
-              <div className="flex justify-center">
-                <div className="group flex w-full max-w-md items-center gap-4 rounded-[2rem] border border-[#d9cbbd] bg-white p-6 shadow-[0_20px_60px_rgba(73,36,20,0.08)] transition duration-300 hover:border-[#c59b55]">
+              <Reveal y={22} className="flex justify-center">
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  className="group flex w-full max-w-md items-center gap-4 rounded-3xl sm:rounded-[2rem] border border-[#d9cbbd] bg-white p-4 sm:p-6 shadow-[0_20px_60px_rgba(73,36,20,0.08)] transition-colors duration-300 hover:border-[#c59b55]"
+                >
                   <PengurusAvatar
                     fotoUrl={pembina.foto_url}
                     nama={pembina.nama}
-                    className="h-16 w-16 rounded-2xl"
+                    className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl"
                   />
-                  <div className="text-left">
-                    <div className="text-[10px] font-bold tracking-[0.25em] text-[#a07a3b]">
+                  <div className="text-left min-w-0">
+                    <div className="text-[10px] font-bold tracking-[0.22em] text-[#a07a3b]">
                       {pembina.jabatan}
                     </div>
-                    <h3 className="mt-1 text-lg font-black text-[#351313]">
+                    <h3 className="mt-1 text-base sm:text-lg font-black text-[#351313] break-words">
                       {pembina.nama}
                     </h3>
                   </div>
-                </div>
-              </div>
+                </motion.div>
+              </Reveal>
 
-              {/* connector: single line down */}
-              <div className="mx-auto h-10 w-px bg-[#bba99a]" />
+              <div className="mx-auto h-7 sm:h-10 w-px bg-[#bba99a]" />
 
-              {/* connector: branch into two */}
               <div className="relative mx-auto hidden h-10 md:block">
                 <div className="absolute left-1/4 right-1/4 top-0 h-px bg-[#bba99a]" />
                 <div className="absolute left-1/4 top-0 h-10 w-px bg-[#bba99a]" />
                 <div className="absolute right-1/4 top-0 h-10 w-px -translate-x-px bg-[#bba99a]" />
               </div>
-              <div className="mx-auto h-10 w-px bg-[#bba99a] md:hidden" />
+              <div className="mx-auto h-4 w-px bg-[#bba99a] md:hidden" />
 
-              {/* KETUA / WAKIL */}
-              <div className="grid gap-5 md:grid-cols-2 md:gap-8">
-                {/* Ketua Umum */}
-                <div className="group flex items-center gap-5 rounded-[2rem] bg-[#8f2525] p-6 text-white shadow-[0_20px_60px_rgba(143,37,37,0.18)] transition duration-300 hover:scale-[1.02]">
-                  <PengurusAvatar
-                    fotoUrl={ketuaUmum.foto_url}
-                    nama={ketuaUmum.nama}
-                    className="h-20 w-20 rounded-2xl ring-2 ring-white/30"
-                  />
-                  <div>
-                    <div className="text-[10px] font-bold tracking-[0.25em] text-[#f2c9a7]">
-                      Ketua Umum
+              <StaggerList className="grid gap-4 md:grid-cols-2 md:gap-8">
+                <StaggerItem>
+                  <motion.div
+                    whileHover={{ y: -5, scale: 1.01 }}
+                    className="group flex items-center gap-4 sm:gap-5 rounded-3xl sm:rounded-[2rem] bg-[#8f2525] p-5 sm:p-6 text-white shadow-[0_20px_60px_rgba(143,37,37,0.18)]"
+                  >
+                    <PengurusAvatar
+                      fotoUrl={ketuaUmum.foto_url}
+                      nama={ketuaUmum.nama}
+                      className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl ring-2 ring-white/30"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold tracking-[0.25em] text-[#f2c9a7]">
+                        Ketua Umum
+                      </div>
+                      <h3 className="mt-1 text-lg sm:text-2xl font-black break-words">
+                        {ketuaUmum.nama}
+                      </h3>
                     </div>
-                    <h3 className="mt-1 text-xl font-black sm:text-2xl">
-                      {ketuaUmum.nama}
-                    </h3>
-                  </div>
-                </div>
+                  </motion.div>
+                </StaggerItem>
 
-                {/* Wakil Ketua Umum */}
-                <div className="group flex items-center gap-5 rounded-[2rem] border border-[#d9cbbd] bg-white p-6 shadow-[0_20px_60px_rgba(73,36,20,0.07)] transition duration-300 hover:border-[#8f2525] hover:scale-[1.02]">
-                  <PengurusAvatar
-                    fotoUrl={wakilKetua.foto_url}
-                    nama={wakilKetua.nama}
-                    className="h-20 w-20 rounded-2xl ring-2 ring-[#8f2525]/20"
-                  />
-                  <div>
-                    <div className="text-[10px] font-bold tracking-[0.25em] text-[#8f2525]">
-                      Wakil Ketua Umum
+                <StaggerItem>
+                  <motion.div
+                    whileHover={{ y: -5, scale: 1.01 }}
+                    className="group flex items-center gap-4 sm:gap-5 rounded-3xl sm:rounded-[2rem] border border-[#d9cbbd] bg-white p-5 sm:p-6 shadow-[0_20px_60px_rgba(73,36,20,0.07)] transition-colors hover:border-[#8f2525]"
+                  >
+                    <PengurusAvatar
+                      fotoUrl={wakilKetua.foto_url}
+                      nama={wakilKetua.nama}
+                      className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl ring-2 ring-[#8f2525]/20"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold tracking-[0.25em] text-[#8f2525]">
+                        Wakil Ketua Umum
+                      </div>
+                      <h3 className="mt-1 text-lg sm:text-2xl font-black text-[#351313] break-words">
+                        {wakilKetua.nama}
+                      </h3>
                     </div>
-                    <h3 className="mt-1 text-xl font-black text-[#351313] sm:text-2xl">
-                      {wakilKetua.nama}
-                    </h3>
-                  </div>
-                </div>
-              </div>
+                  </motion.div>
+                </StaggerItem>
+              </StaggerList>
 
-              {/* connector down */}
-              <div className="mx-auto h-10 w-px bg-[#bba99a]" />
+              <div className="mx-auto h-7 sm:h-10 w-px bg-[#bba99a]" />
 
-              {/* connector: branch into four */}
               <div className="relative mx-auto hidden h-10 lg:block">
                 <div className="absolute left-[12.5%] right-[12.5%] top-0 h-px bg-[#bba99a]" />
                 <div className="absolute left-[12.5%] top-0 h-10 w-px bg-[#bba99a]" />
@@ -478,55 +497,53 @@ export default function StrukturPage() {
                 <div className="absolute left-[62.5%] top-0 h-10 w-px bg-[#bba99a]" />
                 <div className="absolute left-[87.5%] top-0 h-10 w-px -translate-x-px bg-[#bba99a]" />
               </div>
-              <div className="mx-auto h-10 w-px bg-[#bba99a] lg:hidden" />
+              <div className="mx-auto h-4 w-px bg-[#bba99a] lg:hidden" />
 
-              {/* SEKRETARIS / BENDAHARA */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <StaggerList className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {[
                   sekretaris,
                   wakilSekretaris,
                   bendahara,
                   wakilBendahara,
                 ].map((orang) => (
-                  <div
-                    key={orang.jabatan}
-                    className="group flex flex-col items-center rounded-3xl border border-[#ddd2c7] bg-white p-5 text-center shadow-sm transition duration-300 hover:border-[#8f2525] hover:shadow-md"
-                  >
-                    <PengurusAvatar
-                      fotoUrl={orang.foto_url}
-                      nama={orang.nama}
-                      className="mb-3 h-14 w-14 rounded-full"
-                    />
-                    <div className="text-[10px] font-bold tracking-[0.2em] text-[#8f2525]">
-                      {orang.jabatan}
-                    </div>
-                    <h3 className="mt-1 font-black text-[#351313]">
-                      {orang.nama}
-                    </h3>
-                  </div>
+                  <StaggerItem key={orang.jabatan}>
+                    <motion.div
+                      whileHover={{ y: -5 }}
+                      className="group flex h-full flex-col items-center rounded-2xl sm:rounded-3xl border border-[#ddd2c7] bg-white p-4 sm:p-5 text-center shadow-sm transition-colors duration-300 hover:border-[#8f2525] hover:shadow-md"
+                    >
+                      <PengurusAvatar
+                        fotoUrl={orang.foto_url}
+                        nama={orang.nama}
+                        className="mb-3 h-12 w-12 sm:h-14 sm:w-14 rounded-full"
+                      />
+                      <div className="text-[9px] sm:text-[10px] font-bold tracking-[0.18em] text-[#8f2525]">
+                        {orang.jabatan}
+                      </div>
+                      <h3 className="mt-1 text-xs sm:text-base font-black text-[#351313]">
+                        {orang.nama}
+                      </h3>
+                    </motion.div>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerList>
             </div>
           </div>
         </section>
 
-        {/* =====================================================
-            DIVISI — data dari tabel `struktur`
-        ====================================================== */}
-        <section className="relative bg-[#eee7de] px-5 py-24 sm:px-8 lg:px-12">
+        {/* DIVISI — data dari tabel `struktur` */}
+        <section className="relative bg-[#eee7de] px-4 py-16 sm:px-8 sm:py-24 lg:px-12">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12 max-w-2xl">
+            <Reveal className="mb-8 sm:mb-12 max-w-2xl">
               <span className="text-xs font-bold tracking-[0.25em] text-[#8f2525]">
                 Direktori Struktur
               </span>
-              <h2 className="mt-2 text-4xl font-black tracking-tight text-[#351313] sm:text-5xl">
+              <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#351313]">
                 Divisi Kepengurusan
               </h2>
-              <p className="mt-4 text-sm leading-7 text-[#735f5f]">
-                Daftar pengurus divisi yang terdata di tabel <code>struktur</code> PostgreSQL.
+              <p className="mt-3 sm:mt-4 text-sm leading-7 text-[#735f5f]">
                 Pilih salah satu divisi untuk melihat susunan koordinator, sekretaris, dan anggotanya.
               </p>
-            </div>
+            </Reveal>
 
             {loading ? (
               /* Loading Skeleton */
@@ -551,9 +568,9 @@ export default function StrukturPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
+              <div className="grid gap-5 sm:gap-6 lg:grid-cols-[300px_1fr]">
                 {/* Daftar Tab Divisi */}
-                <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
                   {departmentalDivisi.map((div, index) => {
                     const isAktif = index === aktif;
                     const membersCount = strukturList.filter((s) =>
@@ -561,30 +578,39 @@ export default function StrukturPage() {
                     ).length;
 
                     return (
-                      <button
+                      <motion.button
                         key={div.id}
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
                         onClick={() => setAktif(index)}
-                        className={`flex shrink-0 items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition duration-300 lg:shrink ${
+                        className={`relative flex shrink-0 items-center justify-between gap-3 sm:gap-4 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 text-left transition-colors duration-200 lg:shrink cursor-pointer ${
                           isAktif
-                            ? "bg-[#8f2525] text-white shadow-[0_15px_40px_rgba(143,37,37,0.18)]"
+                            ? "text-white"
                             : "bg-white text-[#4b3636] hover:bg-[#f5ede4]"
                         }`}
                       >
-                        <div className="flex items-center gap-4">
+                        {isAktif && (
+                          <motion.span
+                            layoutId="struktur-active-divisi"
+                            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                            className="absolute inset-0 rounded-2xl bg-[#8f2525] shadow-[0_15px_40px_rgba(143,37,37,0.18)]"
+                          />
+                        )}
+                        <div className="relative z-10 flex items-center gap-3 sm:gap-4">
                           <span
                             className={`text-xs font-black ${
-                              isAktif ? "text-white/50" : "text-[#c9b8a4]"
+                              isAktif ? "text-white/60" : "text-[#c9b8a4]"
                             }`}
                           >
                             {String(index + 1).padStart(2, "0")}
                           </span>
-                          <span className="whitespace-nowrap text-sm font-bold lg:whitespace-normal">
+                          <span className="whitespace-nowrap text-xs sm:text-sm font-bold lg:whitespace-normal">
                             {div.nama.replace(/^DIVISI\s+/i, "")}
                           </span>
                         </div>
 
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             isAktif
                               ? "bg-white/20 text-white"
                               : "bg-[#eee7de] text-[#8a7676]"
@@ -592,144 +618,153 @@ export default function StrukturPage() {
                         >
                           {membersCount}
                         </span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
 
-                {/* Detail divisi aktif */}
-                <div className="rounded-[2rem] border border-[#d8cbbd] bg-[#fffdf9] p-7 shadow-[0_12px_35px_rgba(68,44,28,0.06)] sm:p-10">
-                  {/* Header Divisi */}
-                  <div className="flex items-start justify-between gap-5 border-b border-[#eee4da] pb-6">
-                    <div>
-                      <div className="text-xs font-bold tracking-[0.25em] text-[#a07a3b]">
-                        Divisi {String(aktif + 1).padStart(2, "0")}
-                      </div>
-                      <h3 className="mt-2 text-3xl font-black text-[#351313]">
-                        {activeDivisi.nama.replace(/^DIVISI\s+/i, "")}
-                      </h3>
-                    </div>
-                    <span className="rounded-full bg-[#f3e9df] px-4 py-2 text-xs font-bold text-[#8f2525]">
-                      {divisionStrukturItems.length} pengurus di struktur
-                    </span>
-                  </div>
-
-                  {/* Ketua & Sekretaris Divisi */}
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    {/* Ketua Divisi */}
-                    <div className="flex items-center gap-4 rounded-2xl bg-[#8f2525] p-5 text-white shadow-sm">
-                      <PengurusAvatar
-                        fotoUrl={divisiKetua?.foto_url}
-                        nama={divisiKetua?.nama || "Belum Ditentukan"}
-                        className="h-14 w-14 rounded-xl ring-2 ring-white/20"
-                      />
+                {/* Detail divisi aktif dengan transisi AnimatePresence */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeDivisi.id}
+                    initial={{ opacity: 0, y: 14, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                    transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+                    className="rounded-3xl sm:rounded-[2rem] border border-[#d8cbbd] bg-[#fffdf9] p-5 shadow-[0_12px_35px_rgba(68,44,28,0.06)] sm:p-10"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-5 border-b border-[#eee4da] pb-5 sm:pb-6">
                       <div>
-                        <div className="text-[10px] font-bold tracking-[0.2em] text-[#f0c7b3]">
-                          {divisiKetua?.jabatan || "Ketua Divisi"}
+                        <div className="text-xs font-bold tracking-[0.25em] text-[#a07a3b]">
+                          Divisi {String(aktif + 1).padStart(2, "0")}
                         </div>
-                        <div className="mt-1 text-base font-bold">
-                          {divisiKetua?.nama || "(Belum diinput di tabel struktur)"}
-                        </div>
+                        <h3 className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-black text-[#351313]">
+                          {activeDivisi.nama.replace(/^DIVISI\s+/i, "")}
+                        </h3>
                       </div>
+                      <span className="self-start rounded-full bg-[#f3e9df] px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold text-[#8f2525]">
+                        {divisionStrukturItems.length} pengurus di struktur
+                      </span>
                     </div>
 
-                    {/* Sekretaris Divisi */}
-                    <div className="flex items-center gap-4 rounded-2xl border border-[#e7ddd3] bg-[#faf7f2] p-5 shadow-sm">
-                      <PengurusAvatar
-                        fotoUrl={divisiSekretaris?.foto_url}
-                        nama={divisiSekretaris?.nama || "Belum Ditentukan"}
-                        className="h-14 w-14 rounded-xl ring-2 ring-[#8f2525]/10"
-                      />
-                      <div>
-                        <div className="text-[10px] font-bold tracking-[0.2em] text-[#9d8888]">
-                          {divisiSekretaris?.jabatan || "Sekretaris Divisi"}
-                        </div>
-                        <div className="mt-1 text-base font-bold text-[#4b3636]">
-                          {divisiSekretaris?.nama || "(Belum diinput di tabel struktur)"}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Anggota Divisi lainnya */}
-                  <div className="mt-8">
-                    <div className="mb-4 flex items-center justify-between">
-                      <div className="text-[10px] font-bold tracking-[0.2em] text-[#9b8787]">
-                        Anggota Divisi ({divisiAnggotaLain.length})
-                      </div>
-                    </div>
-
-                    {divisiAnggotaLain.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-[#d8cbbd] p-6 text-center">
-                        <p className="text-xs text-[#a39090]">
-                          Belum ada anggota tambahan di tabel <code>struktur</code> untuk divisi ini.
-                        </p>
-                        <p className="mt-1 text-[11px] text-[#7d6868]">
-                          Untuk menambahkan: input baris baru di tabel <code>struktur</code> PostgreSQL dengan memilih <code>divisi_id</code> divisi ini atau menuliskan nama divisi pada jabatan (misal: &quot;Anggota {activeDivisi.nama.replace(/^DIVISI\s+/i, "")}&quot;).
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
-                        {divisiAnggotaLain.map((agt) => (
-                          <div
-                            key={agt.id}
-                            className="group flex items-center gap-3 rounded-2xl border border-[#e7ddd3] bg-[#faf7f2] p-3 transition duration-200 hover:border-[#8f2525] hover:bg-white hover:shadow-sm"
-                          >
-                            <PengurusAvatar
-                              fotoUrl={agt.foto_url}
-                              nama={agt.nama}
-                              className="h-10 w-10 rounded-xl"
-                              initialSize="text-xs"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-bold text-[#4b3636] group-hover:text-[#8f2525]">
-                                {agt.nama}
-                              </p>
-                              <p className="truncate text-[10px] text-[#9b8787]">
-                                {agt.jabatan || "Anggota"}
-                              </p>
-                            </div>
+                    <div className="mt-5 sm:mt-6 grid gap-3.5 sm:gap-4 sm:grid-cols-2">
+                      <motion.div
+                        whileHover={{ y: -3 }}
+                        className="flex items-center gap-4 rounded-2xl bg-[#8f2525] p-4 sm:p-5 text-white shadow-sm"
+                      >
+                        <PengurusAvatar
+                          fotoUrl={divisiKetua?.foto_url}
+                          nama={divisiKetua?.nama || "Belum Ditentukan"}
+                          className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl ring-2 ring-white/20"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold tracking-[0.2em] text-[#f0c7b3]">
+                            {divisiKetua?.jabatan || "Ketua Divisi"}
                           </div>
-                        ))}
+                          <div className="mt-1 text-sm sm:text-base font-bold break-words">
+                            {divisiKetua?.nama || "(Belum diinput di tabel struktur)"}
+                          </div>
+                        </div>
+                      </motion.div>
+
+                      <motion.div
+                        whileHover={{ y: -3 }}
+                        className="flex items-center gap-4 rounded-2xl border border-[#e7ddd3] bg-[#faf7f2] p-4 sm:p-5 shadow-sm"
+                      >
+                        <PengurusAvatar
+                          fotoUrl={divisiSekretaris?.foto_url}
+                          nama={divisiSekretaris?.nama || "Belum Ditentukan"}
+                          className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl ring-2 ring-[#8f2525]/10"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold tracking-[0.2em] text-[#9d8888]">
+                            {divisiSekretaris?.jabatan || "Sekretaris Divisi"}
+                          </div>
+                          <div className="mt-1 text-sm sm:text-base font-bold text-[#4b3636] break-words">
+                            {divisiSekretaris?.nama || "(Belum diinput di tabel struktur)"}
+                          </div>
+                        </div>
+                      </motion.div>
+                    </div>
+
+                    <div className="mt-7 sm:mt-8">
+                      <div className="mb-4 flex items-center justify-between">
+                        <div className="text-[10px] font-bold tracking-[0.2em] text-[#9b8787]">
+                          Anggota Divisi ({divisiAnggotaLain.length})
+                        </div>
                       </div>
-                    )}
-                  </div>
-                </div>
+
+                      {divisiAnggotaLain.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-[#d8cbbd] p-5 sm:p-6 text-center">
+                          <p className="text-xs text-[#a39090]">
+                            Belum ada anggota tambahan di tabel <code>struktur</code> untuk divisi ini.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                          {divisiAnggotaLain.map((agt, idx) => (
+                            <motion.div
+                              key={agt.id}
+                              initial={{ opacity: 0, y: 12 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: idx * 0.04, duration: 0.3, ease: SMOOTH_EASE }}
+                              whileHover={{ y: -3 }}
+                              className="group flex items-center gap-3 rounded-2xl border border-[#e7ddd3] bg-[#faf7f2] p-3 transition-colors duration-200 hover:border-[#8f2525] hover:bg-white hover:shadow-sm"
+                            >
+                              <PengurusAvatar
+                                fotoUrl={agt.foto_url}
+                                nama={agt.nama}
+                                className="h-10 w-10 rounded-xl"
+                                initialSize="text-xs"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-xs font-bold text-[#4b3636] group-hover:text-[#8f2525]">
+                                  {agt.nama}
+                                </p>
+                                <p className="truncate text-[10px] text-[#9b8787]">
+                                  {agt.jabatan || "Anggota"}
+                                </p>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             )}
           </div>
         </section>
 
-        {/* =====================================================
-            CLOSING
-        ====================================================== */}
-        <section className="relative px-5 py-28 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-5xl">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-[#8f2525] px-7 py-14 text-center text-white shadow-[0_30px_80px_rgba(143,37,37,0.18)] sm:px-12 sm:py-20">
+        {/* CLOSING */}
+        <section className="relative px-4 py-16 sm:px-8 sm:py-28 lg:px-12">
+          <Reveal scale={0.96} className="mx-auto max-w-5xl">
+            <div className="relative overflow-hidden rounded-3xl sm:rounded-[2.5rem] bg-[#8f2525] px-6 py-12 text-center text-white shadow-[0_30px_80px_rgba(143,37,37,0.18)] sm:px-12 sm:py-20">
               <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
               <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full border border-white/10" />
 
               <div className="relative">
-                <div className="mb-5 text-[9px] font-bold tracking-[0.35em] text-[#f1c8b4]">
+                <div className="mb-4 sm:mb-5 text-[9px] font-bold tracking-[0.35em] text-[#f1c8b4]">
                   ASTRA KARSA • 2026
                 </div>
 
-                <h2 className="text-4xl font-black tracking-tight sm:text-5xl">
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
                   Satu Struktur.
                   <br />
                   Satu Gerakan.
                 </h2>
 
-                <div className="mx-auto mt-7 h-1 w-16 rounded-full bg-[#d9ad65]" />
+                <div className="mx-auto mt-6 sm:mt-7 h-1 w-16 rounded-full bg-[#d9ad65]" />
 
-                <p className="mx-auto mt-7 max-w-2xl text-sm leading-7 text-white/65">
+                <p className="mx-auto mt-6 sm:mt-7 max-w-2xl text-sm leading-7 text-white/70">
                   Setiap posisi memiliki peran, setiap divisi memiliki
                   tanggung jawab, dan seluruh elemen bergerak bersama untuk
                   mewujudkan Astra Karsa.
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
       </main>
     </>
